@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="../assets/img/logo.ico" type="image/x-icon">
+    <title>Agenda - Sayab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        /* Colores de la guía cromática */
+        :root {
+            --primary: #AB0A3D;    /* Rojo vino */
+            --secondary: #B68400;  /* Dorado */
+            --accent: #B0ABA1;     /* Gris claro */
+            --dark: #440412;       /* Borgoña oscuro */
+            --black: #3D3935;      /* Negro cálido */
+        }
+        
+        /* Transiciones personalizadas */
+        .transition-slow {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .transition-medium {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .transition-fast {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        /* Animaciones personalizadas */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(171, 10, 61, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(171, 10, 61, 0.8); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .animate-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        .animate-slideIn {
+            animation: slideIn 0.4s ease-out forwards;
+        }
+        
+        .animate-pulse-slow {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        /* Efectos de glassmorphism */
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .glass-dark {
+            background: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Gradientes personalizados con la nueva paleta */
+        .gradient-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--dark) 100%);
+        }
+        
+        .gradient-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #D4AF37 100%);
+        }
+        
+        .gradient-accent {
+            background: linear-gradient(135deg, var(--accent) 0%, #D6D2C9 100%);
+        }
+        
+        .gradient-hero {
+            background: radial-gradient(circle at top right, var(--primary) 0%, var(--dark) 70%);
+        }
+        
+        /* Efectos hover mejorados */
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Colores personalizados para texto y fondos */
+        .text-primary { color: var(--primary); }
+        .text-secondary { color: var(--secondary); }
+        .text-accent { color: var(--accent); }
+        .text-dark { color: var(--dark); }
+        
+        .bg-primary { background-color: var(--primary); }
+        .bg-secondary { background-color: var(--secondary); }
+        .bg-accent { background-color: var(--accent); }
+        .bg-dark { background-color: var(--dark); }
+        
+        .border-primary { border-color: var(--primary); }
+        .border-secondary { border-color: var(--secondary); }
+
+        /* Estilos para eventos */
+        .event-personal {
+            border-left: 4px solid #10b981;
+            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+        }
+        
+        .event-work {
+            border-left: 4px solid #3b82f6;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        }
+        
+        .event-meeting {
+            border-left: 4px solid #8b5cf6;
+            background: linear-gradient(135deg, #faf5ff 0%, #e9d5ff 100%);
+        }
+        
+        .event-leisure {
+            border-left: 4px solid #f59e0b;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+        }
+        
+        /* Animaciones para elementos de lista */
+        .event-item {
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        .event-item:nth-child(1) { animation-delay: 0.1s; }
+        .event-item:nth-child(2) { animation-delay: 0.2s; }
+        .event-item:nth-child(3) { animation-delay: 0.3s; }
+        .event-item:nth-child(4) { animation-delay: 0.4s; }
+        .event-item:nth-child(5) { animation-delay: 0.5s; }
+        
+        /* Animación para botones */
+        .btn-animate {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-animate::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .btn-animate:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-accent">
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- Navbar Anterior -->
+        <nav class="bg-white shadow-md py-4 px-6 flex justify-between items-center sticky top-0 z-50 transition-slow">
+            <div class="flex items-center group cursor-pointer">
+                <div class="relative overflow-hidden rounded-xl transition-medium group-hover:scale-110 group-hover:rotate-3">
+                    <img src="../assets/img/logo.jpeg" alt="Planetario Logo" class="h-10 w-10 object-cover rounded-xl shadow-lg" />
+                    <div class="absolute inset-0 bg-gradient-to-r from-indigo-400 to-purple-500 opacity-0 group-hover:opacity-20 transition-medium"></div>
+                </div>
+                <span class="ml-3 text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent transition-medium group-hover:from-purple-600 group-hover:to-pink-600">Planetario</span>
+            </div>
+            
+            <!-- Menú para desktop -->
+            <div class="hidden md:flex space-x-6">
+                <a href="../index.html" class="flex items-center text-gray-700 hover:text-indigo-600 font-medium transition-colors">
+                    <i class='bx bx-home mr-1 text-lg'></i> Inicio
+                </a>
+                <a href="../views/Dashboard.html" class="flex items-center text-gray-700 hover:text-indigo-600 font-medium transition-colors">
+                    <i class='bx bx-grid-alt mr-1 text-lg'></i> Dashboard
+                </a>
+                <a href="../components/agenda.html" class="flex items-center text-indigo-600 font-medium transition-colors">
+                    <i class='bx bx-calendar mr-1 text-lg'></i> Agenda
+                </a>
+                <a href="../components/Eventos.html" class="flex items-center text-gray-700 hover:text-indigo-600 font-medium transition-colors">
+                    <i class='bx bx-calendar-event mr-1 text-lg'></i> Eventos
+                </a>
+            </div>
+            
+            <!-- Botón menú hamburguesa -->
+            <button @click="toggleMobileMenu" class="md:hidden text-gray-700 focus:outline-none transition-medium hover:bg-gray-100 p-2 rounded-lg">
+                <i class='fas text-2xl transition-medium duration-300' :class="mobileMenuOpen ? 'fa-times' : 'fa-bars'"></i>
+            </button>
+        </nav>
+        
+        <!-- Menú móvil -->
+        <div v-show="mobileMenuOpen" class="md:hidden bg-white py-4 px-6 absolute top-16 left-0 right-0 z-40 transition-slow overflow-hidden shadow-lg border-b-2 border-primary"
+            :class="mobileMenuOpen ? 'translate-y-0 opacity-100' : '-translate-y-10 opacity-0'">
+            <div class="flex flex-col space-y-4">
+                <a href="/frontend/index.html" class="flex items-center text-gray-700 hover:text-indigo-600 font-medium transition-colors">
+                    <i class='bx bx-home mr-3 text-lg'></i> Inicio
+                </a>
+                <a href="../views/Dashboard.html" class="flex items-center text-gray-700 hover:text-indigo-600 font-medium transition-colors">
+                    <i class='bx bx-grid-alt mr-3 text-lg'></i> Dashboard
+                </a>
+                <a href="../components/agenda.html" class="flex items-center text-gray-700 hover:text-indigo-600 font-medium transition-colors">
+                    <i class='bx bx-calendar mr-3 text-lg'></i> Agenda
+                </a>
+                <a href="../components/Eventos.html" class="flex items-center text-indigo-600 font-medium transition-colors">
+                    <i class='bx bx-calendar-event mr-3 text-lg'></i> Eventos
+                </a>
+            </div>
+        </div>
+
+        <!-- Contenido Principal de Agenda -->
+        <main class="flex-grow py-12 px-6">
+            <div class="max-w-7xl mx-auto">
+                <!-- Header de Agenda -->
+                <div class="text-center mb-12 animate-fadeIn">
+                    <h1 class="text-4xl md:text-5xl font-bold text-dark mb-4">
+                        <i class="fas fa-calendar text-primary mr-4 animate-pulse-slow"></i>
+                        Mi Agenda
+                    </h1>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                        Organiza y gestiona todos tus eventos en un solo lugar
+                    </p>
+                </div>
+
+                <!-- Controles de Agenda -->
+                <div class="bg-white rounded-2xl shadow-lg p-6 mb-8 border border-accent animate-slideIn">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                        <!-- Filtros -->
+                        <div class="flex flex-wrap gap-2">
+                            <button 
+                                v-for="filter in filters" 
+                                :key="filter"
+                                @click="setActiveFilter(filter)"
+                                class="px-4 py-2 rounded-lg transition-medium font-medium btn-animate"
+                                :class="activeFilter === filter ? 
+                                    'bg-primary text-white shadow-md' : 
+                                    'bg-gray-100 text-gray-700 hover:bg-gray-200'"
+                            >
+                                {{ filter }}
+                            </button>
+                        </div>
+
+                        <!-- Botón Nuevo Evento -->
+                        <button 
+                            @click="openAddEventModal"
+                            class="bg-secondary text-white font-bold py-3 px-6 rounded-xl hover-lift transform transition-medium hover:scale-105 flex items-center gap-2 btn-animate"
+                        >
+                            <i class="fas fa-plus"></i>
+                            Nuevo Evento
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vista de Agenda -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Lista de Eventos -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-white rounded-2xl shadow-lg overflow-hidden animate-fadeIn">
+                            <!-- Header de la lista -->
+                            <div class="gradient-primary p-6">
+                                <h2 class="text-2xl font-bold text-white flex items-center gap-3">
+                                    <i class="fas fa-list-ul"></i>
+                                    Próximos Eventos
+                                    <span class="bg-white/20 px-3 py-1 rounded-full text-sm">
+                                        {{ filteredEvents.length }} eventos
+                                    </span>
+                                </h2>
+                            </div>
+
+                            <!-- Lista de eventos -->
+                            <div class="p-6 max-h-96 overflow-y-auto">
+                                <div v-if="filteredEvents.length === 0" class="text-center py-12 text-gray-500">
+                                    <i class="fas fa-calendar-times text-6xl mb-4 text-accent"></i>
+                                    <p class="text-xl font-medium">No hay eventos programados</p>
+                                    <p class="text-gray-600 mt-2">¡Comienza agregando tu primer evento!</p>
+                                </div>
+
+                                <div v-else class="space-y-4">
+                                    <div 
+                                        v-for="event in filteredEvents" 
+                                        :key="event.id"
+                                        class="border-l-4 p-4 rounded-r-xl hover-lift transform transition-medium cursor-pointer event-item"
+                                        :class="getEventBorderClass(event.type)"
+                                        @click="editEvent(event)"
+                                    >
+                                        <div class="flex justify-between items-start">
+                                            <div class="flex-1">
+                                                <h3 class="font-bold text-lg text-dark">{{ event.title }}</h3>
+                                                <p class="text-gray-600 mt-1">{{ event.description }}</p>
+                                                <div class="flex items-center gap-4 mt-3 text-sm text-gray-500">
+                                                    <div class="flex items-center gap-1">
+                                                        <i class="fas fa-calendar"></i>
+                                                        <span>{{ formatDate(event.date) }}</span>
+                                                    </div>
+                                                    <div class="flex items-center gap-1">
+                                                        <i class="fas fa-clock"></i>
+                                                        <span>{{ event.time }}</span>
+                                                    </div>
+                                                    <span class="px-2 py-1 rounded-full text-xs font-medium"
+                                                        :class="getEventTypeClass(event.type)">
+                                                        {{ event.type }}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                            <div class="flex gap-2 ml-4">
+                                                <button 
+                                                    @click.stop="editEvent(event)"
+                                                    class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-medium btn-animate"
+                                                >
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <button 
+                                                    @click.stop="deleteEvent(event.id)"
+                                                    class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-medium btn-animate"
+                                                >
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Panel Lateral -->
+                    <div class="space-y-6">
+                        <!-- Estadísticas Rápidas -->
+                        <div class="bg-white rounded-2xl shadow-lg p-6 border border-accent animate-slideIn">
+                            <h3 class="text-xl font-bold text-dark mb-4 flex items-center gap-2">
+                                <i class="fas fa-chart-bar text-primary"></i>
+                                Estadísticas
+                            </h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover-lift transition-medium">
+                                    <span class="text-gray-600">Total de eventos</span>
+                                    <span class="font-bold text-primary">{{ events.length }}</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover-lift transition-medium">
+                                    <span class="text-gray-600">Este mes</span>
+                                    <span class="font-bold text-secondary">{{ stats.monthEvents }}</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg hover-lift transition-medium">
+                                    <span class="text-gray-600">Próximos 7 días</span>
+                                    <span class="font-bold text-dark">{{ stats.upcomingEvents }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tipos de Evento -->
+                        <div class="bg-white rounded-2xl shadow-lg p-6 border border-accent animate-slideIn">
+                            <h3 class="text-xl font-bold text-dark mb-4 flex items-center gap-2">
+                                <i class="fas fa-tags text-primary"></i>
+                                Tipos de Evento
+                            </h3>
+                            <div class="space-y-2">
+                                <div 
+                                    v-for="type in eventTypes" 
+                                    :key="type.name"
+                                    class="flex justify-between items-center p-2 rounded-lg hover:bg-gray-50 transition-medium hover-lift"
+                                >
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-3 h-3 rounded-full" :class="type.color"></div>
+                                        <span class="text-gray-700">{{ type.name }}</span>
+                                    </div>
+                                    <span class="bg-gray-100 px-2 py-1 rounded text-xs font-medium">
+                                        {{ getEventCount(type.name) }}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer Anterior -->
+        <footer class="bg-gray-800 text-white pt-12 pb-8">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                    <!-- Logo y descripción -->
+                    <div class="md:col-span-2">
+                        <div class="flex items-center space-x-3 mb-4">
+                            <img src="../assets/img/logo.jpeg" alt="Logo Planetario" class="h-10 w-10 rounded-lg object-cover">
+                            <span class="text-2xl font-bold">Planetario</span>
+                        </div>
+                        <p class="text-gray-300 mb-6 max-w-md">
+                            La plataforma todo en uno para organizar tu vida, proyectos y eventos. 
+                            Simplifica, organiza y alcanza tus metas.
+                        </p>
+                        <div class="flex space-x-4">
+                            <a href="https://facebook.com" 
+                               target="_blank"
+                               class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-[#AB0A3D] transition-all duration-300 hover:scale-110"
+                               title="Facebook">
+                                <i class="fab fa-facebook-f text-white"></i>
+                            </a>
+                            <a href="https://instagram.com" 
+                               target="_blank"
+                               class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-[#AB0A3D] transition-all duration-300 hover:scale-110"
+                               title="Instagram">
+                                <i class="fab fa-instagram text-white"></i>
+                            </a>
+                            <a href="https://youtube.com" 
+                               target="_blank"
+                               class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-[#AB0A3D] transition-all duration-300 hover:scale-110"
+                               title="YouTube">
+                                <i class="fab fa-youtube text-white"></i>
+                            </a>
+                            <a href="https://tiktok.com" 
+                               target="_blank"
+                               class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-[#AB0A3D] transition-all duration-300 hover:scale-110"
+                               title="TikTok">
+                                <i class="fab fa-tiktok text-white"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Enlaces rápidos -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4">Enlaces Rápidos</h3>
+                        <ul class="space-y-3">
+                            <li>
+                                <a href="/frontend/public/index.html" class="text-gray-300 hover:text-white transition-colors duration-300">
+                                    Inicio
+                                </a>
+                            </li>
+                            <li>
+                                <a href="../views/Dashboard.html" class="text-gray-300 hover:text-white transition-colors duration-300">
+                                    Dashboard
+                                </a>
+                            </li>
+                            <li>
+                                <a href="../components/agenda.html" class="text-gray-300 hover:text-white transition-colors duration-300">
+                                    Agenda
+                                </a>
+                            </li>
+                            <li>
+                                <a href="../components/Eventos.html" class="text-gray-300 hover:text-white transition-colors duration-300">
+                                    Eventos
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Línea divisoria -->
+                <div class="border-t border-gray-700 pt-8">
+                    <div class="flex flex-col md:flex-row justify-between items-center">
+                        <p class="text-gray-300 text-sm mb-4 md:mb-0">
+                            &copy; 2025 Planetario. Todos los derechos reservados.
+                        </p>
+                        <div class="flex space-x-6 text-sm text-gray-300">
+                            <a href="#" class="hover:text-white transition-colors duration-300">Privacidad</a>
+                            <a href="#" class="hover:text-white transition-colors duration-300">Términos</a>
+                            <a href="#" class="hover:text-white transition-colors duration-300">Cookies</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Modal para agregar/editar evento -->
+        <div v-if="showAddEventModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4 transition-slow">
+            <div class="bg-white rounded-2xl shadow-xl w-full max-w-md transform transition-medium"
+                 :class="showAddEventModal ? 'scale-100 opacity-100' : 'scale-95 opacity-0'">
+                <div class="p-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold text-dark">
+                            <i class="fas fa-calendar-plus text-primary mr-2"></i>
+                            {{ editingEvent ? 'Editar Evento' : 'Nuevo Evento' }}
+                        </h3>
+                        <button @click="closeModal" class="text-gray-500 hover:text-gray-700 transition-medium p-2 rounded-lg hover:bg-gray-100 btn-animate">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <form @submit.prevent="saveEvent" class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Título del evento</label>
+                            <input 
+                                type="text" 
+                                v-model="eventForm.title" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-medium"
+                                placeholder="Ej: Reunión de equipo"
+                                required
+                            >
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Descripción</label>
+                            <textarea 
+                                v-model="eventForm.description" 
+                                rows="3"
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-medium"
+                                placeholder="Describe el evento..."
+                            ></textarea>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Fecha</label>
+                                <input 
+                                    type="date" 
+                                    v-model="eventForm.date" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-medium"
+                                    required
+                                >
+                            </div>
+                            
+                            <div>
+                                <label class="block text-gray-700 font-medium mb-2">Hora</label>
+                                <input 
+                                    type="time" 
+                                    v-model="eventForm.time" 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-medium"
+                                    required
+                                >
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">Tipo de evento</label>
+                            <select 
+                                v-model="eventForm.type" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-medium"
+                            >
+                                <option value="personal">Personal</option>
+                                <option value="trabajo">Trabajo</option>
+                                <option value="reunión">Reunión</option>
+                                <option value="ocio">Ocio</option>
+                            </select>
+                        </div>
+                        
+                        <div class="flex justify-end space-x-3 pt-4">
+                            <button 
+                                type="button" 
+                                @click="closeModal" 
+                                class="px-6 py-3 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-medium font-medium btn-animate"
+                            >
+                                Cancelar
+                            </button>
+                            <button 
+                                type="submit" 
+                                class="px-6 py-3 bg-primary text-white rounded-xl hover:bg-dark transition-medium font-medium flex items-center gap-2 btn-animate"
+                            >
+                                <i class="fas fa-save"></i>
+                                {{ editingEvent ? 'Actualizar' : 'Guardar' }}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#app',
+            data: {
+                mobileMenuOpen: false,
+                showAddEventModal: false,
+                editingEvent: null,
+                activeFilter: 'Todos',
+                filters: ['Todos', 'Personal', 'Trabajo', 'Reunión', 'Ocio'],
+                eventForm: {
+                    title: '',
+                    description: '',
+                    date: '',
+                    time: '',
+                    type: 'personal'
+                },
+                menuItems: [
+                    {
+                        name: 'Inicio',
+                        link: '../index.html',
+                        icon: 'fas fa-home'
+                    },
+                    {
+                        name: 'Dashboard',
+                        link: './Dashboard.html',
+                        icon: 'fas fa-th-large'
+                    },
+                    {
+                        name: 'Agenda',
+                        link: './Agenda.html',
+                        icon: 'fas fa-calendar'
+                    },
+                    {
+                        name: 'Eventos',
+                        link: './Eventos.html',
+                        icon: 'fas fa-calendar-alt'
+                    }
+                ],
+                socialLinks: [
+                    {
+                        name: 'Facebook',
+                        url: 'https://www.facebook.com/Planetariodeplayadelcarmen?mibextid=ZbWKwL',
+                        icon: 'fab fa-facebook-f text-white',
+                        color: 'hover:bg-blue-600'
+                    },
+                    {
+                        name: 'Instagram',
+                        url: 'https://www.instagram.com/planetarioplaya?igsh=N3pvdWlzbzR3Ymw=',
+                        icon: 'fab fa-instagram text-white',
+                        color: 'hover:bg-pink-600'
+                    }
+                ],
+                eventTypes: [
+                    { name: 'Personal', color: 'bg-green-500' },
+                    { name: 'Trabajo', color: 'bg-blue-500' },
+                    { name: 'Reunión', color: 'bg-purple-500' },
+                    { name: 'Ocio', color: 'bg-yellow-500' }
+                ],
+                events: [
+                    {
+                        id: 1,
+                        title: 'Reunión de equipo marketing',
+                        description: 'Revisión del progreso de la campaña Q4',
+                        date: '2025-01-15',
+                        time: '10:00',
+                        type: 'reunión'
+                    },
+                    {
+                        id: 2,
+                        title: 'Lanzamiento nuevo producto',
+                        description: 'Presentación del nuevo producto al equipo de ventas',
+                        date: '2025-01-18',
+                        time: '14:00',
+                        type: 'trabajo'
+                    },
+                    {
+                        id: 3,
+                        title: 'Cena con clientes',
+                        description: 'Cena de negocios con clientes importantes',
+                        date: '2025-01-20',
+                        time: '19:30',
+                        type: 'trabajo'
+                    },
+                    {
+                        id: 4,
+                        title: 'Gimnasio',
+                        description: 'Entrenamiento personal',
+                        date: '2025-01-22',
+                        time: '18:00',
+                        type: 'personal'
+                    }
+                ],
+                stats: {
+                    monthEvents: 8,
+                    completedEvents: 12,
+                    upcomingEvents: 4
+                }
+            },
+            computed: {
+                filteredEvents() {
+                    if (this.activeFilter === 'Todos') {
+                        return this.events;
+                    }
+                    return this.events.filter(event => event.type === this.activeFilter.toLowerCase());
+                }
+            },
+            methods: {
+                toggleMobileMenu() {
+                    this.mobileMenuOpen = !this.mobileMenuOpen;
+                },
+                setActiveFilter(filter) {
+                    this.activeFilter = filter;
+                },
+                getEventTypeClass(type) {
+                    const classes = {
+                        personal: 'bg-green-100 text-green-800',
+                        trabajo: 'bg-blue-100 text-blue-800',
+                        reunión: 'bg-purple-100 text-purple-800',
+                        ocio: 'bg-yellow-100 text-yellow-800'
+                    };
+                    return classes[type] || 'bg-gray-100 text-gray-800';
+                },
+                getEventBorderClass(type) {
+                    const classes = {
+                        personal: 'border-l-green-500 bg-green-50',
+                        trabajo: 'border-l-blue-500 bg-blue-50',
+                        reunión: 'border-l-purple-500 bg-purple-50',
+                        ocio: 'border-l-yellow-500 bg-yellow-50'
+                    };
+                    return classes[type] || 'border-l-gray-500 bg-gray-50';
+                },
+                getEventCount(type) {
+                    return this.events.filter(event => event.type === type.toLowerCase()).length;
+                },
+                formatDate(dateString) {
+                    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                    return new Date(dateString).toLocaleDateString('es-ES', options);
+                },
+                openAddEventModal() {
+                    this.showAddEventModal = true;
+                },
+                closeModal() {
+                    this.showAddEventModal = false;
+                    this.editingEvent = null;
+                    this.resetEventForm();
+                },
+                resetEventForm() {
+                    this.eventForm = {
+                        title: '',
+                        description: '',
+                        date: '',
+                        time: '',
+                        type: 'personal'
+                    };
+                },
+                saveEvent() {
+                    if (this.editingEvent) {
+                        // Actualizar evento existente
+                        const index = this.events.findIndex(e => e.id === this.editingEvent.id);
+                        if (index !== -1) {
+                            this.events.splice(index, 1, {
+                                ...this.editingEvent,
+                                ...this.eventForm
+                            });
+                        }
+                    } else {
+                        // Agregar nuevo evento
+                        const newEvent = {
+                            id: Date.now(),
+                            ...this.eventForm
+                        };
+                        this.events.push(newEvent);
+                    }
+                    this.closeModal();
+                },
+                editEvent(event) {
+                    this.editingEvent = event;
+                    this.eventForm = { ...event };
+                    this.showAddEventModal = true;
+                },
+                deleteEvent(eventId) {
+                    if (confirm('¿Estás seguro de que quieres eliminar este evento?')) {
+                        this.events = this.events.filter(event => event.id !== eventId);
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

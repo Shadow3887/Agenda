@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="../assets/img/logo.ico" type="image/x-icon">
+    <title>Documentos - Sayab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+    <style>
+        :root {
+            --primary-color: #667eea;
+            --secondary-color: #764ba2;
+            --accent-red: #AB0A3D;
+            --accent-gold: #B68400;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            min-height: 100vh;
+        }
+        
+        .glass-morph {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, var(--accent-red) 0%, var(--accent-gold) 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .file-type-pdf { background: linear-gradient(135deg, #FF6B6B 0%, #EE5A24 100%); }
+        .file-type-doc { background: linear-gradient(135deg, #74B9FF 0%, #0984E3 100%); }
+        .file-type-xls { background: linear-gradient(135deg, #55EFC4 0%, #00B894 100%); }
+        .file-type-img { background: linear-gradient(135deg, #A29BFE 0%, #6C5CE7 100%); }
+        .file-type-other { background: linear-gradient(135deg, #DFE6E9 0%, #B2BEC3 100%); }
+        
+        .fade-in {
+            animation: fadeInUp 0.6s ease-out;
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { 
+                box-shadow: 0 0 20px rgba(171, 10, 61, 0.3); 
+            }
+            50% { 
+                box-shadow: 0 0 30px rgba(171, 10, 61, 0.6); 
+            }
+        }
+        
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+        
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.3s;
+        }
+        
+        .upload-zone {
+            border: 2px dashed #CBD5E0;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-zone.dragover {
+            border-color: var(--accent-red);
+            background: rgba(171, 10, 61, 0.05);
+        }
+        
+        .document-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            .document-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div id="documentsApp">
+        <!-- Header Mejorado -->
+        <header class="glass-morph border-b border-white/20 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <!-- Logo y Navegación -->
+                    <div class="flex items-center space-x-6">
+                        <a href="../views/Dashboard.html" class="flex items-center text-white hover:text-gray-200 transition-all duration-300 group">
+                            <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center group-hover:bg-white/30 transition-all duration-300">
+                                <i class="fas fa-arrow-left text-white"></i>
+                            </div>
+                            <span class="ml-3 font-semibold">Volver al Dashboard</span>
+                        </a>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
+                                <i class="fas fa-folder-open text-white text-xl"></i>
+                            </div>
+                            <div>
+                                <h1 class="text-2xl font-bold text-white">Documentos</h1>
+                                <p class="text-white/70 text-sm">Gestiona tus archivos y documentos</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Acciones Rápidas -->
+                    <div class="flex items-center space-x-4">
+                        <button 
+                            @click="showUploadModal = true"
+                            class="gradient-bg text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-semibold flex items-center pulse-glow"
+                        >
+                            <i class="fas fa-plus mr-2"></i>
+                            Nuevo Archivo
+                        </button>
+                        
+                        <div class="flex items-center space-x-3">
+                            <div class="w-12 h-12 bg-gradient-to-r from-[#AB0A3D] to-[#B68400] rounded-xl flex items-center justify-center text-white shadow-lg">
+                                <i class="fas fa-user"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Sidebar Mejorado -->
+                <div class="lg:col-span-1">
+                    <div class="glass-morph rounded-2xl p-6 sticky top-24">
+                        <!-- Filtros Rápidos -->
+                        <div class="mb-8">
+                            <h3 class="text-white font-semibold mb-4 flex items-center">
+                                <i class="fas fa-filter mr-2"></i>
+                                Filtros
+                            </h3>
+                            <div class="space-y-2">
+                                <button 
+                                    v-for="category in categories" 
+                                    :key="category.id"
+                                    @click="activeCategory = category.id"
+                                    class="w-full text-left p-3 rounded-xl transition-all duration-300 flex items-center group"
+                                    :class="activeCategory === category.id ? 
+                                        'bg-white/20 text-white shadow-lg' : 
+                                        'text-white/70 hover:bg-white/10 hover:text-white'"
+                                >
+                                    <i :class="category.icon" class="text-lg mr-3"></i>
+                                    <span class="font-medium flex-1">{{ category.name }}</span>
+                                    <span class="bg-white/20 text-white text-xs px-2 py-1 rounded-full">
+                                        {{ category.count }}
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Tipos de Archivo -->
+                        <div class="mb-8">
+                            <h3 class="text-white font-semibold mb-4 flex items-center">
+                                <i class="fas fa-file mr-2"></i>
+                                Tipos de Archivo
+                            </h3>
+                            <div class="space-y-2">
+                                <button 
+                                    v-for="type in fileTypes" 
+                                    :key="type.value"
+                                    @click="fileTypeFilter = fileTypeFilter === type.value ? '' : type.value"
+                                    class="w-full text-left p-3 rounded-xl transition-all duration-300 flex items-center group"
+                                    :class="fileTypeFilter === type.value ? 
+                                        'bg-white/20 text-white shadow-lg' : 
+                                        'text-white/70 hover:bg-white/10 hover:text-white'"
+                                >
+                                    <i :class="type.icon" class="text-lg mr-3"></i>
+                                    <span class="font-medium">{{ type.name }}</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Estadísticas de Almacenamiento -->
+                        <div class="bg-white/10 rounded-2xl p-4">
+                            <h3 class="text-white font-semibold mb-3">Almacenamiento</h3>
+                            <div class="flex items-center justify-center mb-4">
+                                <div class="relative">
+                                    <svg class="w-20 h-20 progress-ring" viewBox="0 0 100 100">
+                                        <circle class="text-white/20" stroke-width="8" stroke="currentColor" fill="transparent" r="42" cx="50" cy="50"/>
+                                        <circle class="progress-ring-circle text-white" stroke-width="8" stroke-dasharray="264" 
+                                                :stroke-dashoffset="264 - (spacePercentage / 100) * 264" stroke-linecap="round" 
+                                                stroke="currentColor" fill="transparent" r="42" cx="50" cy="50"/>
+                                    </svg>
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <span class="text-white font-bold text-lg">{{ Math.round(spacePercentage) }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="space-y-2 text-center">
+                                <p class="text-white/80 text-sm">
+                                    {{ formatBytes(usedSpace) }} de {{ formatBytes(totalSpace) }} usados
+                                </p>
+                                <p class="text-white/60 text-xs">
+                                    {{ formatBytes(totalSpace - usedSpace) }} disponibles
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Área Principal de Documentos -->
+                <div class="lg:col-span-3">
+                    <!-- Barra de Herramientas -->
+                    <div class="glass-morph rounded-2xl p-6 mb-8">
+                        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                            <div>
+                                <h2 class="text-2xl font-bold text-white mb-2">
+                                    {{ getCategoryName(activeCategory) }}
+                                </h2>
+                                <p class="text-white/70">
+                                    {{ filteredDocuments.length }} documento(s) encontrado(s)
+                                </p>
+                            </div>
+                            
+                            <div class="flex flex-wrap gap-3">
+                                <!-- Buscador Mejorado -->
+                                <div class="relative">
+                                    <input 
+                                        type="text" 
+                                        v-model="searchQuery"
+                                        placeholder="Buscar documentos..."
+                                        class="pl-12 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#AB0A3D] focus:border-transparent transition-all duration-300 w-64"
+                                    >
+                                    <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-white/50"></i>
+                                </div>
+                                
+                                <!-- Ordenar -->
+                                <select 
+                                    v-model="sortBy"
+                                    class="px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-[#AB0A3D] focus:border-transparent transition-all duration-300"
+                                >
+                                    <option value="date">Ordenar por fecha</option>
+                                    <option value="name">Ordenar por nombre</option>
+                                    <option value="size">Ordenar por tamaño</option>
+                                    <option value="downloads">Ordenar por descargas</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grid de Documentos -->
+                    <div class="document-grid">
+                        <div 
+                            v-for="document in sortedDocuments" 
+                            :key="document.id"
+                            class="card-hover bg-white rounded-2xl shadow-lg overflow-hidden fade-in"
+                        >
+                            <!-- Header con tipo de archivo -->
+                            <div class="h-3" :class="'file-type-' + document.type"></div>
+                            
+                            <div class="p-6">
+                                <div class="flex items-start justify-between mb-4">
+                                    <div class="flex items-center space-x-3">
+                                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-lg"
+                                             :class="'file-type-' + document.type">
+                                            <i :class="getFileIcon(document.type)"></i>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <h3 class="font-bold text-gray-900 text-lg truncate">
+                                                {{ document.name }}
+                                            </h3>
+                                            <p class="text-gray-500 text-sm">{{ formatBytes(document.size) }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="relative">
+                                        <button 
+                                            @click="toggleDocumentMenu(document.id)"
+                                            class="p-2 text-gray-400 hover:text-gray-600 rounded-lg transition-colors duration-200"
+                                        >
+                                            <i class="fas fa-ellipsis-v"></i>
+                                        </button>
+                                        
+                                        <!-- Menú contextual mejorado -->
+                                        <div 
+                                            v-if="activeMenu === document.id"
+                                            class="absolute right-0 top-full mt-1 bg-white rounded-xl shadow-2xl border border-gray-200 py-2 z-10 min-w-[180px]"
+                                        >
+                                            <button 
+                                                @click="downloadDocument(document)"
+                                                class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 flex items-center transition-colors duration-200"
+                                            >
+                                                <i class="fas fa-download mr-3 text-green-500"></i>
+                                                <div>
+                                                    <div class="font-medium">Descargar</div>
+                                                    <div class="text-xs text-gray-500">Guardar en dispositivo</div>
+                                                </div>
+                                            </button>
+                                            <button 
+                                                @click="previewDocument(document)"
+                                                class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 flex items-center transition-colors duration-200"
+                                            >
+                                                <i class="fas fa-eye mr-3 text-blue-500"></i>
+                                                <div>
+                                                    <div class="font-medium">Vista previa</div>
+                                                    <div class="text-xs text-gray-500">Ver en navegador</div>
+                                                </div>
+                                            </button>
+                                            <button 
+                                                @click="shareDocument(document)"
+                                                class="w-full text-left px-4 py-3 text-gray-700 hover:bg-gray-50 flex items-center transition-colors duration-200"
+                                            >
+                                                <i class="fas fa-share-alt mr-3 text-purple-500"></i>
+                                                <div>
+                                                    <div class="font-medium">Compartir</div>
+                                                    <div class="text-xs text-gray-500">Enviar a otros</div>
+                                                </div>
+                                            </button>
+                                            <div class="border-t border-gray-200 my-1"></div>
+                                            <button 
+                                                @click="deleteDocument(document.id)"
+                                                class="w-full text-left px-4 py-3 text-red-600 hover:bg-red-50 flex items-center transition-colors duration-200"
+                                            >
+                                                <i class="fas fa-trash mr-3"></i>
+                                                <div>
+                                                    <div class="font-medium">Eliminar</div>
+                                                    <div class="text-xs text-red-500">Eliminar permanentemente</div>
+                                                </div>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Información del documento -->
+                                <div class="space-y-3 mb-6">
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="fas fa-user mr-2 text-gray-400"></i>
+                                        <span>Subido por {{ document.uploadedBy }}</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="fas fa-calendar mr-2 text-gray-400"></i>
+                                        <span>{{ formatDate(document.uploadDate) }}</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-gray-600">
+                                        <i class="fas fa-download mr-2 text-gray-400"></i>
+                                        <span>{{ document.downloadCount }} descargas</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Botón de acción principal -->
+                                <button 
+                                    @click="downloadDocument(document)"
+                                    :disabled="document.downloading"
+                                    class="w-full py-3 gradient-bg text-white rounded-xl hover:shadow-lg transition-all duration-300 font-semibold flex items-center justify-center"
+                                >
+                                    <i v-if="document.downloading" class="fas fa-spinner fa-spin mr-2"></i>
+                                    <i v-else class="fas fa-download mr-2"></i>
+                                    {{ document.downloading ? 'Descargando...' : 'Descargar Archivo' }}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Estado vacío mejorado -->
+                    <div 
+                        v-if="filteredDocuments.length === 0" 
+                        class="text-center py-16 glass-morph rounded-2xl"
+                    >
+                        <div class="w-24 h-24 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <i class="fas fa-folder-open text-4xl text-white/50"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white mb-3">No hay documentos</h3>
+                        <p class="text-white/70 mb-8 max-w-md mx-auto">
+                            No se encontraron documentos que coincidan con tu búsqueda. 
+                            ¡Comienza subiendo tu primer archivo!
+                        </p>
+                        <button 
+                            @click="showUploadModal = true"
+                            class="gradient-bg text-white px-8 py-4 rounded-xl hover:shadow-lg transition-all duration-300 font-semibold flex items-center mx-auto pulse-glow"
+                        >
+                            <i class="fas fa-cloud-upload-alt mr-3"></i>
+                            Subir Primer Documento
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de Subida Mejorado -->
+        <div 
+            v-if="showUploadModal" 
+            class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4"
+        >
+            <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full transform transition-all duration-300 scale-95 hover:scale-100">
+                <!-- Header del Modal -->
+                <div class="gradient-bg px-6 py-4 rounded-t-2xl">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold text-white flex items-center">
+                            <i class="fas fa-cloud-upload-alt mr-3"></i>
+                            Subir Documentos
+                        </h3>
+                        <button 
+                            @click="showUploadModal = false"
+                            class="text-white hover:text-gray-200 transition-colors duration-200 text-xl"
+                        >
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Contenido del Modal -->
+                <div class="p-6">
+                    <!-- Zona de arrastrar y soltar mejorada -->
+                    <div 
+                        @drop="handleDrop"
+                        @dragover="handleDragOver"
+                        @dragleave="handleDragLeave"
+                        class="upload-zone rounded-xl p-8 text-center transition-all duration-300"
+                        :class="isDragging ? 'dragover' : 'hover:border-gray-400'"
+                    >
+                        <div class="w-16 h-16 bg-gradient-to-r from-[#AB0A3D] to-[#B68400] rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-cloud-upload-alt text-white text-2xl"></i>
+                        </div>
+                        <h4 class="text-xl font-bold text-gray-800 mb-2">Arrastra tus archivos aquí</h4>
+                        <p class="text-gray-600 mb-4">o</p>
+                        <input 
+                            type="file" 
+                            ref="fileInput"
+                            @change="handleFileSelect"
+                            multiple
+                            class="hidden"
+                        >
+                        <button 
+                            @click="$refs.fileInput.click()"
+                            class="gradient-bg text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all duration-300 font-semibold flex items-center mx-auto"
+                        >
+                            <i class="fas fa-folder-open mr-2"></i>
+                            Explorar Archivos
+                        </button>
+                        <p class="text-gray-500 text-sm mt-4">
+                            Formatos soportados: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG, GIF
+                        </p>
+                        <p class="text-gray-400 text-xs mt-2">
+                            Tamaño máximo por archivo: 50MB
+                        </p>
+                    </div>
+                    
+                    <!-- Archivos seleccionados -->
+                    <div v-if="selectedFiles.length > 0" class="mt-6">
+                        <h4 class="font-semibold text-gray-900 mb-4 flex items-center">
+                            <i class="fas fa-paperclip mr-2"></i>
+                            Archivos seleccionados ({{ selectedFiles.length }})
+                        </h4>
+                        <div class="space-y-3 max-h-60 overflow-y-auto">
+                            <div 
+                                v-for="(file, index) in selectedFiles" 
+                                :key="index"
+                                class="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-200"
+                            >
+                                <div class="flex items-center space-x-4">
+                                    <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white"
+                                         :class="'file-type-' + getFileTypeFromMime(file.type)">
+                                        <i :class="getFileIcon(getFileTypeFromMime(file.type))"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-gray-900 text-sm">{{ file.name }}</p>
+                                        <p class="text-gray-500 text-xs">{{ formatBytes(file.size) }}</p>
+                                    </div>
+                                </div>
+                                <button 
+                                    @click="removeSelectedFile(index)"
+                                    class="text-red-500 hover:text-red-700 transition-colors duration-200 p-2"
+                                >
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Acciones -->
+                        <div class="flex justify-end space-x-3 mt-6 pt-4 border-t border-gray-200">
+                            <button 
+                                @click="cancelUpload"
+                                class="px-6 py-3 border border-gray-300 text-gray-700 rounded-xl hover:bg-gray-50 transition-all duration-300 font-medium"
+                            >
+                                Cancelar
+                            </button>
+                            <button 
+                                @click="uploadFiles"
+                                :disabled="uploading"
+                                class="px-8 py-3 gradient-bg text-white rounded-xl hover:shadow-lg transition-all duration-300 font-semibold flex items-center"
+                            >
+                                <i v-if="uploading" class="fas fa-spinner fa-spin mr-2"></i>
+                                <i v-else class="fas fa-upload mr-2"></i>
+                                {{ uploading ? 'Subiendo...' : `Subir ${selectedFiles.length} Archivo(s)` }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        new Vue({
+            el: '#documentsApp',
+            data: {
+                activeCategory: 'all',
+                searchQuery: '',
+                fileTypeFilter: '',
+                sortBy: 'date',
+                activeMenu: null,
+                showUploadModal: false,
+                isDragging: false,
+                selectedFiles: [],
+                uploading: false,
+                categories: [
+                    { id: 'all', name: 'Todos los documentos', icon: 'fas fa-folder', count: 15 },
+                    { id: 'recent', name: 'Recientes', icon: 'fas fa-clock', count: 8 },
+                    { id: 'shared', name: 'Compartidos', icon: 'fas fa-share-alt', count: 5 },
+                    { id: 'important', name: 'Importantes', icon: 'fas fa-star', count: 3 },
+                    { id: 'archived', name: 'Archivados', icon: 'fas fa-archive', count: 2 }
+                ],
+                fileTypes: [
+                    { value: 'pdf', name: 'Documentos PDF', icon: 'fas fa-file-pdf' },
+                    { value: 'doc', name: 'Documentos Word', icon: 'fas fa-file-word' },
+                    { value: 'xls', name: 'Hojas de cálculo', icon: 'fas fa-file-excel' },
+                    { value: 'img', name: 'Imágenes', icon: 'fas fa-file-image' },
+                    { value: 'other', name: 'Otros archivos', icon: 'fas fa-file' }
+                ],
+                documents: [
+                    {
+                        id: 1,
+                        name: 'Informe_Trimestral_Q1_2024.pdf',
+                        type: 'pdf',
+                        size: 2457612,
+                        uploadedBy: 'Juan Pérez',
+                        uploadDate: '2024-03-15',
+                        downloadCount: 12,
+                        category: 'all',
+                        downloading: false
+                    },
+                    {
+                        id: 2,
+                        name: 'Presupuesto_Anual_2024.xlsx',
+                        type: 'xls',
+                        size: 1876543,
+                        uploadedBy: 'María García',
+                        uploadDate: '2024-03-10',
+                        downloadCount: 8,
+                        category: 'all',
+                        downloading: false
+                    },
+                    {
+                        id: 3,
+                        name: 'Contrato_Servicios_Cliente.docx',
+                        type: 'doc',
+                        size: 321098,
+                        uploadedBy: 'Carlos López',
+                        uploadDate: '2024-03-08',
+                        downloadCount: 15,
+                        category: 'all',
+                        downloading: false
+                    },
+                    {
+                        id: 4,
+                        name: 'Diagrama_Arquitectura_Sistema.png',
+                        type: 'img',
+                        size: 1567890,
+                        uploadedBy: 'Ana Martínez',
+                        uploadDate: '2024-03-05',
+                        downloadCount: 6,
+                        category: 'all',
+                        downloading: false
+                    },
+                    {
+                        id: 5,
+                        name: 'Manual_Usuario_Completo.pdf',
+                        type: 'pdf',
+                        size: 4234567,
+                        uploadedBy: 'Pedro Sánchez',
+                        uploadDate: '2024-03-01',
+                        downloadCount: 20,
+                        category: 'all',
+                        downloading: false
+                    },
+                    {
+                        id: 6,
+                        name: 'Presentacion_Clientes_V2.pptx',
+                        type: 'other',
+                        size: 2890123,
+                        uploadedBy: 'Laura Rodríguez',
+                        uploadDate: '2024-02-28',
+                        downloadCount: 9,
+                        category: 'all',
+                        downloading: false
+                    }
+                ],
+                usedSpace: 156789012,
+                totalSpace: 5368709120 // 5GB en bytes
+            },
+            computed: {
+                filteredDocuments() {
+                    let filtered = this.documents;
+                    
+                    // Filtrar por categoría
+                    if (this.activeCategory !== 'all') {
+                        filtered = filtered.filter(doc => doc.category === this.activeCategory);
+                    }
+                    
+                    // Filtrar por tipo de archivo
+                    if (this.fileTypeFilter) {
+                        filtered = filtered.filter(doc => doc.type === this.fileTypeFilter);
+                    }
+                    
+                    // Filtrar por búsqueda
+                    if (this.searchQuery) {
+                        const query = this.searchQuery.toLowerCase();
+                        filtered = filtered.filter(doc => 
+                            doc.name.toLowerCase().includes(query) ||
+                            doc.uploadedBy.toLowerCase().includes(query)
+                        );
+                    }
+                    
+                    return filtered;
+                },
+                sortedDocuments() {
+                    return this.filteredDocuments.sort((a, b) => {
+                        switch (this.sortBy) {
+                            case 'name':
+                                return a.name.localeCompare(b.name);
+                            case 'size':
+                                return b.size - a.size;
+                            case 'downloads':
+                                return b.downloadCount - a.downloadCount;
+                            case 'date':
+                            default:
+                                return new Date(b.uploadDate) - new Date(a.uploadDate);
+                        }
+                    });
+                },
+                spacePercentage() {
+                    return (this.usedSpace / this.totalSpace) * 100;
+                }
+            },
+            methods: {
+                getCategoryName(categoryId) {
+                    const category = this.categories.find(cat => cat.id === categoryId);
+                    return category ? category.name : 'Documentos';
+                },
+                getFileIcon(fileType) {
+                    const icons = {
+                        'pdf': 'fas fa-file-pdf',
+                        'doc': 'fas fa-file-word',
+                        'xls': 'fas fa-file-excel',
+                        'img': 'fas fa-file-image',
+                        'other': 'fas fa-file'
+                    };
+                    return icons[fileType] || icons.other;
+                },
+                formatBytes(bytes) {
+                    if (bytes === 0) return '0 Bytes';
+                    const k = 1024;
+                    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                    const i = Math.floor(Math.log(bytes) / Math.log(k));
+                    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+                },
+                formatDate(dateString) {
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString('es-ES', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric'
+                    });
+                },
+                toggleDocumentMenu(documentId) {
+                    this.activeMenu = this.activeMenu === documentId ? null : documentId;
+                },
+                async downloadDocument(document) {
+                    document.downloading = true;
+                    document.downloadCount++;
+                    
+                    try {
+                        await new Promise(resolve => setTimeout(resolve, 2000));
+                        
+                        const blob = new Blob(['Contenido simulado del archivo: ' + document.name], { type: 'application/octet-stream' });
+                        const url = window.URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = document.name;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        window.URL.revokeObjectURL(url);
+                        
+                        this.showNotification(`"${document.name}" descargado exitosamente`, 'success');
+                    } catch (error) {
+                        this.showNotification('Error al descargar el documento', 'error');
+                        console.error('Error en descarga:', error);
+                    } finally {
+                        document.downloading = false;
+                    }
+                },
+                previewDocument(document) {
+                    this.showNotification(`Vista previa de "${document.name}"`, 'info');
+                },
+                shareDocument(document) {
+                    this.showNotification(`Compartir "${document.name}"`, 'info');
+                },
+                deleteDocument(documentId) {
+                    if (confirm('¿Estás seguro de que quieres eliminar este documento?')) {
+                        this.documents = this.documents.filter(doc => doc.id !== documentId);
+                        this.activeMenu = null;
+                        this.showNotification('Documento eliminado exitosamente', 'success');
+                    }
+                },
+                handleDragOver(e) {
+                    e.preventDefault();
+                    this.isDragging = true;
+                },
+                handleDragLeave(e) {
+                    e.preventDefault();
+                    this.isDragging = false;
+                },
+                handleDrop(e) {
+                    e.preventDefault();
+                    this.isDragging = false;
+                    const files = Array.from(e.dataTransfer.files);
+                    this.processSelectedFiles(files);
+                },
+                handleFileSelect(e) {
+                    const files = Array.from(e.target.files);
+                    this.processSelectedFiles(files);
+                },
+                processSelectedFiles(files) {
+                    files.forEach(file => {
+                        if (file.size > 50 * 1024 * 1024) {
+                            this.showNotification(`El archivo "${file.name}" es demasiado grande (máx. 50MB)`, 'error');
+                            return;
+                        }
+                        
+                        const allowedTypes = [
+                            'application/pdf',
+                            'application/msword',
+                            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                            'application/vnd.ms-excel',
+                            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                            'image/jpeg',
+                            'image/png',
+                            'image/gif'
+                        ];
+                        
+                        if (!allowedTypes.includes(file.type) && !file.type.startsWith('image/')) {
+                            this.showNotification(`Tipo de archivo no permitido: "${file.name}"`, 'error');
+                            return;
+                        }
+                        
+                        this.selectedFiles.push(file);
+                    });
+                },
+                removeSelectedFile(index) {
+                    this.selectedFiles.splice(index, 1);
+                },
+                cancelUpload() {
+                    this.selectedFiles = [];
+                    this.showUploadModal = false;
+                },
+                async uploadFiles() {
+                    if (this.selectedFiles.length === 0) return;
+                    
+                    this.uploading = true;
+                    
+                    try {
+                        for (let i = 0; i < this.selectedFiles.length; i++) {
+                            const file = this.selectedFiles[i];
+                            await new Promise(resolve => setTimeout(resolve, 1000));
+                            
+                            const newDocument = {
+                                id: Date.now() + i,
+                                name: file.name,
+                                type: this.getFileTypeFromMime(file.type),
+                                size: file.size,
+                                uploadedBy: 'Usuario Actual',
+                                uploadDate: new Date().toISOString().split('T')[0],
+                                downloadCount: 0,
+                                category: 'all',
+                                downloading: false
+                            };
+                            
+                            this.documents.unshift(newDocument);
+                            this.usedSpace += file.size;
+                        }
+                        
+                        this.showNotification(`${this.selectedFiles.length} archivo(s) subido(s) exitosamente`, 'success');
+                        this.selectedFiles = [];
+                        this.showUploadModal = false;
+                        
+                    } catch (error) {
+                        this.showNotification('Error al subir los archivos', 'error');
+                        console.error('Error en subida:', error);
+                    } finally {
+                        this.uploading = false;
+                    }
+                },
+                getFileTypeFromMime(mimeType) {
+                    if (mimeType.includes('pdf')) return 'pdf';
+                    if (mimeType.includes('word') || mimeType.includes('document')) return 'doc';
+                    if (mimeType.includes('excel') || mimeType.includes('spreadsheet')) return 'xls';
+                    if (mimeType.includes('image')) return 'img';
+                    return 'other';
+                },
+                showNotification(message, type = 'info') {
+                    const notification = document.createElement('div');
+                    const bgColor = type === 'success' ? 'bg-green-500' : 
+                                   type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+                    
+                    notification.className = `fixed top-4 right-4 p-4 rounded-xl text-white font-medium z-50 fade-in ${bgColor}`;
+                    notification.textContent = message;
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 3000);
+                }
+            },
+            mounted() {
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('.relative')) {
+                        this.activeMenu = null;
+                    }
+                });
+                
+                console.log('Sistema de documentos cargado');
+            }
+        });
+    </script>
+</body>
+</html>

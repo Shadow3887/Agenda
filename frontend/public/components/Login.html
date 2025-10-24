@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="../assets/img/logo.ico" type="image/x-icon">
+    <title>Iniciar Sesión</title>
+    <!-- Fuente Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue.js -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center">
+    <div id="app" class="w-full max-w-md">
+        <div class="bg-white rounded-2xl shadow-lg p-8 fade-in">
+            <!-- Logo -->
+            <div class="flex justify-center mb-8">
+                <img src="../assets/img/logo.jpeg" alt="Logo" class="h-16">
+            </div>
+            
+            <!-- Título -->
+            <h1 class="text-2xl font-bold text-center mb-8" style="color: #AB0A3D;">Iniciar Sesión</h1>
+            
+            <!-- Mensajes de alerta -->
+            <div v-if="errorMessage" class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm fade-in">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span>{{ errorMessage }}</span>
+                </div>
+            </div>
+            
+            <div v-if="successMessage" class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm fade-in">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span>{{ successMessage }}</span>
+                </div>
+            </div>
+            
+            <!-- Formulario -->
+            <form @submit.prevent="login" class="space-y-6">
+                <!-- Campo Email -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            v-model="email"
+                            :class="{'border-red-500 shake': emailError}"
+                            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" 
+                            placeholder="usuario@ejemplo.com"
+                            required
+                            @input="clearErrors"
+                        >
+                    </div>
+                    <p v-if="emailError" class="mt-1 text-sm text-red-600">{{ emailError }}</p>
+                </div>
+                
+                <!-- Campo Contraseña -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input 
+                            :type="showPassword ? 'text' : 'password'" 
+                            id="password" 
+                            v-model="password"
+                            :class="{'border-red-500 shake': passwordError}"
+                            class="block w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" 
+                            placeholder="••••••••"
+                            required
+                            @input="clearErrors"
+                        >
+                        <button 
+                            type="button" 
+                            @click="showPassword = !showPassword"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                        >
+                            <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" class="text-gray-400 hover:text-gray-600 transition-colors"></i>
+                        </button>
+                    </div>
+                    <p v-if="passwordError" class="mt-1 text-sm text-red-600">{{ passwordError }}</p>
+                </div>
+                
+                <!-- Recordar contraseña -->
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <input 
+                            type="checkbox" 
+                            id="remember" 
+                            v-model="rememberMe"
+                            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded transition-colors"
+                        >
+                        <label for="remember" class="ml-2 block text-sm text-gray-700">Recordarme</label>
+                    </div>
+                    <a href="#" class="text-sm font-medium hover:underline transition-colors" style="color: #AB0A3D;">¿Olvidaste tu contraseña?</a>
+                </div>
+                
+                <!-- Botón de Iniciar Sesión -->
+                <button 
+                    type="submit" 
+                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-300 hover:scale-105"
+                    style="background-color: #AB0A3D;"
+                    :class="{
+                        'opacity-50 cursor-not-allowed': !email || !password || loading,
+                        'hover:opacity-90': email && password && !loading
+                    }"
+                    :disabled="!email || !password || loading"
+                >
+                    <span v-if="loading">
+                        <i class="fas fa-spinner fa-spin mr-2"></i> Iniciando sesión...
+                    </span>
+                    <span v-else>
+                        Iniciar Sesión
+                    </span>
+                </button>
+            </form>
+            
+            <!-- Enlace de registro -->
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">
+                    ¿No tienes una cuenta? 
+                    <a href="../components/Register.html" class="font-medium hover:underline transition-colors" style="color: #AB0A3D;">Regístrate</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+<script>
+    const { createApp, ref } = Vue;
+    
+    createApp({
+        setup() {
+            // Configuración de la API
+            const API_BASE_URL = 'http://localhost:5000/api';
+            
+            // Estados reactivos
+            const email = ref('');
+            const password = ref('');
+            const rememberMe = ref(false);
+            const showPassword = ref(false);
+            const loading = ref(false);
+            const errorMessage = ref('');
+            const successMessage = ref('');
+            const emailError = ref('');
+            const passwordError = ref('');
+            
+            // Limpiar errores
+            const clearErrors = () => {
+                errorMessage.value = '';
+                emailError.value = '';
+                passwordError.value = '';
+            };
+            
+            // Validar formulario
+            const validateForm = () => {
+                let isValid = true;
+                
+                // Validar email
+                if (!email.value) {
+                    emailError.value = 'El email es requerido';
+                    isValid = false;
+                } else if (!/\S+@\S+\.\S+/.test(email.value)) {
+                    emailError.value = 'El formato del email es inválido';
+                    isValid = false;
+                }
+                
+                // Validar contraseña
+                if (!password.value) {
+                    passwordError.value = 'La contraseña es requerida';
+                    isValid = false;
+                } else if (password.value.length < 6) {
+                    passwordError.value = 'La contraseña debe tener al menos 6 caracteres';
+                    isValid = false;
+                }
+                
+                return isValid;
+            };
+            
+            // Función para guardar en localStorage
+            const saveToLocalStorage = (key, data) => {
+                try {
+                    localStorage.setItem(key, JSON.stringify(data));
+                } catch (error) {
+                    console.error('Error guardando en localStorage:', error);
+                }
+            };
+            
+            // Función para manejar redirecciones
+            const handleRedirect = (redirectTo, userRole) => {
+                // Si el backend envía una ruta específica
+                if (redirectTo) {
+                    // Mapear las rutas del backend a las rutas del frontend
+                    const routeMap = {
+                        '/user-dashboard': '../views/Dashboard.html',
+                        '/admin-dashboard': '../views/AdminDashboard.html'
+                    };
+                    
+                    const frontendRoute = routeMap[redirectTo];
+                    if (frontendRoute) {
+                        window.location.href = frontendRoute;
+                        return;
+                    }
+                }
+                
+                // Si no hay redirectTo específico, usar el rol del usuario
+                if (userRole === 'admin') {
+                    window.location.href = '../views/AdminDashboard.html';
+                } else {
+                    window.location.href = '../views/Dashboard.html';
+                }
+            };
+            
+            // Función principal de login
+            const login = async () => {
+                // Limpiar mensajes anteriores
+                clearErrors();
+                
+                // Validar formulario
+                if (!validateForm()) {
+                    return;
+                }
+                
+                loading.value = true;
+                
+                try {
+                    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            email: email.value,
+                            password: password.value
+                        })
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Error en el servidor');
+                    }
+                    
+                    // Login exitoso
+                    successMessage.value = data.message || '✅ Login exitoso';
+                    
+                    // Guardar token y datos del usuario
+                    if (data.token) {
+                        localStorage.setItem('authToken', data.token);
+                        saveToLocalStorage('user', data.user);
+                        
+                        // Guardar remember me si está activado
+                        if (rememberMe.value) {
+                            localStorage.setItem('rememberMe', 'true');
+                        }
+                    }
+                    
+                    // Redirigir después de un breve delay
+                    setTimeout(() => {
+                        handleRedirect(data.redirectTo, data.user?.role);
+                    }, 1000);
+                    
+                } catch (error) {
+                    console.error('Error en login:', error);
+                    errorMessage.value = error.message || '❌ Error al iniciar sesión. Intenta nuevamente.';
+                } finally {
+                    loading.value = false;
+                }
+            };
+            
+            // Verificar si hay sesión guardada
+            const checkStoredSession = () => {
+                try {
+                    const token = localStorage.getItem('authToken');
+                    const rememberMeStored = localStorage.getItem('rememberMe');
+                    
+                    if (token && rememberMeStored === 'true') {
+                        // Verificar si el token sigue siendo válido
+                        verifyToken(token);
+                    }
+                } catch (error) {
+                    console.error('Error verificando sesión guardada:', error);
+                }
+            };
+            
+            // Verificar token y redirigir
+            const verifyToken = async (token) => {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/auth/verify`, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': `Bearer ${token}`
+                        }
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        if (data.valid && data.user) {
+                            // Token válido, redirigir al dashboard correspondiente
+                            if (data.user.role === 'admin') {
+                                window.location.href = '../views/AdminDashboard.html';
+                            } else {
+                                window.location.href = '../views/Dashboard.html';
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error verificando token:', error);
+                    // Limpiar datos inválidos
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('rememberMe');
+                }
+            };
+            
+            // Cargar datos guardados al iniciar
+            const loadStoredData = () => {
+                try {
+                    const rememberMeStored = localStorage.getItem('rememberMe');
+                    if (rememberMeStored === 'true') {
+                        rememberMe.value = true;
+                        const storedUser = localStorage.getItem('user');
+                        if (storedUser) {
+                            const user = JSON.parse(storedUser);
+                            email.value = user.email || '';
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error cargando datos guardados:', error);
+                }
+            };
+            
+            // Inicializar
+            loadStoredData();
+            checkStoredSession();
+            
+            return {
+                email,
+                password,
+                rememberMe,
+                showPassword,
+                loading,
+                errorMessage,
+                successMessage,
+                emailError,
+                passwordError,
+                login,
+                clearErrors
+            };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>

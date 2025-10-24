@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="../assets/img/logo.ico" type="image/x-icon">
+    <title>Configuración - Sayab</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #AB0A3D 0%, #B68400 100%);
+            --sidebar-gradient: linear-gradient(180deg, #2D3748 0%, #4A5568 100%);
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --card-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+            --bg-primary: #1a202c;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--primary-gradient);
+            min-height: 100vh;
+            transition: background 0.5s ease;
+        }
+        
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--card-border);
+        }
+        
+        .gradient-bg {
+            background: var(--secondary-gradient);
+        }
+        
+        .gradient-text {
+            background: var(--secondary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hover-lift {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .sidebar {
+            background: var(--sidebar-gradient);
+        }
+        
+        .tab-active {
+            background: var(--secondary-gradient);
+            color: white;
+            box-shadow: 0 4px 15px rgba(171, 10, 61, 0.3);
+        }
+        
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        
+        input:checked + .slider {
+            background: var(--secondary-gradient);
+        }
+        
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+        
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(171, 10, 61, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(171, 10, 61, 0.6); }
+        }
+
+        /* Estilos para temas */
+        body.light-theme {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --sidebar-gradient: linear-gradient(180deg, #2D3748 0%, #4A5568 100%);
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --card-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+        }
+        
+        body.dark-theme {
+            --primary-gradient: linear-gradient(135deg, #2D3748 0%, #4A5568 100%);
+            --sidebar-gradient: linear-gradient(180deg, #1a202c 0%, #2D3748 100%);
+            --card-bg: rgba(45, 55, 72, 0.8);
+            --card-border: rgba(255, 255, 255, 0.1);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+        }
+        
+        body.auto-theme {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --sidebar-gradient: linear-gradient(180deg, #2D3748 0%, #4A5568 100%);
+            --card-bg: rgba(255, 255, 255, 0.1);
+            --card-border: rgba(255, 255, 255, 0.2);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.7);
+        }
+        
+        @media (prefers-color-scheme: dark) {
+            body.auto-theme {
+                --primary-gradient: linear-gradient(135deg, #2D3748 0%, #4A5568 100%);
+                --sidebar-gradient: linear-gradient(180deg, #1a202c 0%, #2D3748 100%);
+                --card-bg: rgba(45, 55, 72, 0.8);
+                --card-border: rgba(255, 255, 255, 0.1);
+                --text-primary: #ffffff;
+                --text-secondary: rgba(255, 255, 255, 0.7);
+            }
+        }
+
+        /* Estilos para elementos de contenido */
+        .content-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark-theme .content-card,
+        .auto-theme .content-card {
+            background: #2D3748;
+            color: #E2E8F0;
+        }
+        
+        .dark-theme .content-card h2,
+        .dark-theme .content-card h3,
+        .dark-theme .content-card p,
+        .dark-theme .content-card label,
+        .auto-theme .content-card h2,
+        .auto-theme .content-card h3,
+        .auto-theme .content-card p,
+        .auto-theme .content-card label {
+            color: #E2E8F0;
+        }
+        
+        .dark-theme input,
+        .dark-theme textarea,
+        .dark-theme select,
+        .auto-theme input,
+        .auto-theme textarea,
+        .auto-theme select {
+            background: #4A5568;
+            border-color: #718096;
+            color: #E2E8F0;
+        }
+        
+        .dark-theme input::placeholder,
+        .dark-theme textarea::placeholder,
+        .auto-theme input::placeholder,
+        .auto-theme textarea::placeholder {
+            color: #A0AEC0;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #AB0A3D;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 2s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="min-h-screen light-theme">
+    <div id="configApp">
+        <!-- Header -->
+        <header class="bg-white/10 backdrop-blur-lg border-b border-white/20 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <!-- Logo y Navegación -->
+                    <div class="flex items-center space-x-4">
+                        <a href="../views/Dashboard.html" class="flex items-center text-white hover:text-gray-200 transition-all duration-300">
+                            <i class="fas fa-arrow-left mr-2"></i>
+                            Volver al Dashboard
+                        </a>
+                        <div class="flex items-center">
+                            <img src="../assets/img/logo.jpeg" alt="Logo" class="h-8 w-8 rounded-lg shadow-lg">
+                            <span class="ml-3 text-xl font-bold text-white">Planetario</span>
+                        </div>
+                    </div>
+
+                    <!-- Título de la página -->
+                    <div class="hidden md:block">
+                        <h1 class="text-2xl font-bold text-white">Configuración</h1>
+                    </div>
+
+                    <!-- Perfil Usuario -->
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-gradient-to-r from-[#AB0A3D] to-[#B68400] rounded-xl flex items-center justify-center text-white shadow-lg overflow-hidden">
+                                <img v-if="currentUser.profileImage" :src="currentUser.profileImage" alt="Profile" class="w-full h-full object-cover">
+                                <i v-else class="fas fa-user text-sm"></i>
+                            </div>
+                            <div class="hidden md:block text-left">
+                                <p class="text-white font-medium text-sm">{{ currentUser.name }}</p>
+                                <p class="text-white/70 text-xs">{{ currentUser.role }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido Principal -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                <!-- Sidebar de Navegación -->
+                <div class="lg:col-span-1">
+                    <div class="sidebar rounded-2xl shadow-2xl p-6 sticky top-24">
+                        <h2 class="text-white text-lg font-bold mb-6 flex items-center">
+                            <i class="fas fa-cog mr-3"></i>
+                            Ajustes
+                        </h2>
+                        
+                        <nav class="space-y-2">
+                            <button 
+                                v-for="tab in tabs" 
+                                :key="tab.id"
+                                @click="activeTab = tab.id"
+                                class="w-full text-left p-4 rounded-xl transition-all duration-300 flex items-center group"
+                                :class="activeTab === tab.id ? 'tab-active' : 'text-white/70 hover:bg-white/10 hover:text-white'"
+                            >
+                                <i :class="tab.icon" class="text-lg mr-3 transition-all duration-300 group-hover:scale-110"></i>
+                                <span class="font-medium">{{ tab.name }}</span>
+                                <span v-if="tab.badge" class="ml-auto bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+                                    {{ tab.badge }}
+                                </span>
+                            </button>
+                        </nav>
+                        
+                        <!-- Información de la cuenta -->
+                        <div class="mt-8 pt-6 border-t border-white/20">
+                            <div class="flex items-center space-x-3 p-3 bg-white/10 rounded-xl">
+                                <div class="w-12 h-12 bg-gradient-to-r from-[#AB0A3D] to-[#B68400] rounded-xl flex items-center justify-center text-white">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <p class="text-white text-sm font-medium">Cuenta {{ currentUser.role }}</p>
+                                    <p class="text-white/70 text-xs">Miembro desde {{ formatDate(currentUser.createdAt) }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenido de Configuración -->
+                <div class="lg:col-span-3 space-y-8">
+                    <!-- Perfil de Usuario -->
+                    <div v-if="activeTab === 'profile'" class="fade-in">
+                        <div class="content-card shadow-lg overflow-hidden">
+                            <div class="gradient-bg px-6 py-4">
+                                <h2 class="text-2xl font-bold text-white flex items-center">
+                                    <i class="fas fa-user-circle mr-3"></i>
+                                    Perfil de Usuario
+                                </h2>
+                            </div>
+                            
+                            <div class="p-6">
+                                <!-- Estado de carga -->
+                                <div v-if="loadingProfile" class="text-center py-8">
+                                    <div class="loading-spinner"></div>
+                                    <p class="text-gray-600 mt-4">Cargando información del perfil...</p>
+                                </div>
+                                
+                                <!-- Información del perfil -->
+                                <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                    <!-- Foto de Perfil -->
+                                    <div class="lg:col-span-1">
+                                        <div class="flex flex-col items-center text-center">
+                                            <div class="relative mb-4">
+                                                <div class="w-32 h-32 bg-gradient-to-r from-[#AB0A3D] to-[#B68400] rounded-2xl flex items-center justify-center text-white shadow-2xl overflow-hidden">
+                                                    <img v-if="currentUser.profileImage" :src="currentUser.profileImage" alt="Profile" class="w-full h-full object-cover">
+                                                    <i v-else class="fas fa-user text-4xl"></i>
+                                                </div>
+                                                <div class="absolute -bottom-2 -right-2 w-6 h-6 bg-green-500 border-2 border-white rounded-full"></div>
+                                            </div>
+                                            <button @click="updateProfileImage" class="w-full py-3 gradient-bg text-white rounded-xl hover:shadow-lg transition-all duration-300 font-semibold flex items-center justify-center mb-3">
+                                                <i class="fas fa-camera mr-2"></i>Cambiar Foto
+                                            </button>
+                                            <p class="text-gray-500 text-sm">JPG, PNG o GIF. Máx. 5MB</p>
+                                            
+                                            <!-- Información adicional del usuario -->
+                                            <div class="mt-6 w-full space-y-3">
+                                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                                    <span class="text-gray-600 text-sm">Miembro desde</span>
+                                                    <span class="font-medium text-gray-900">{{ formatDate(currentUser.createdAt) }}</span>
+                                                </div>
+                                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                                    <span class="text-gray-600 text-sm">Última actualización</span>
+                                                    <span class="font-medium text-gray-900">{{ currentUser.lastUpdate || 'Hace unos momentos' }}</span>
+                                                </div>
+                                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                                    <span class="text-gray-600 text-sm">Estado de verificación</span>
+                                                    <span class="font-medium text-green-600 flex items-center">
+                                                        <i class="fas fa-check-circle mr-1"></i>
+                                                        Verificado
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Información del Perfil -->
+                                    <div class="lg:col-span-2">
+                                        <form @submit.prevent="saveProfile" class="space-y-6">
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div>
+                                                    <label class="block text-gray-700 font-medium mb-2">Nombre Completo</label>
+                                                    <input 
+                                                        type="text" 
+                                                        v-model="profileForm.name"
+                                                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#AB0A3D] focus:border-transparent transition-all duration-300"
+                                                        placeholder="Tu nombre completo"
+                                                    >
+                                                </div>
+                                                <div>
+                                                    <label class="block text-gray-700 font-medium mb-2">Correo Electrónico</label>
+                                                    <input 
+                                                        type="email" 
+                                                        v-model="profileForm.email"
+                                                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#AB0A3D] focus:border-transparent transition-all duration-300"
+                                                        placeholder="tu@email.com"
+                                                    >
+                                                </div>
+                                            </div>
+                                            
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div>
+                                                    <label class="block text-gray-700 font-medium mb-2">Teléfono</label>
+                                                    <input 
+                                                        type="tel" 
+                                                        v-model="profileForm.phone"
+                                                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#AB0A3D] focus:border-transparent transition-all duration-300"
+                                                        placeholder="+1 (555) 123-4567"
+                                                    >
+                                                </div>
+                                                <div>
+                                                    <label class="block text-gray-700 font-medium mb-2">Ubicación</label>
+                                                    <input 
+                                                        type="text" 
+                                                        v-model="profileForm.location"
+                                                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#AB0A3D] focus:border-transparent transition-all duration-300"
+                                                        placeholder="Ciudad, País"
+                                                    >
+                                                </div>
+                                            </div>
+                                            
+                                            <div>
+                                                <label class="block text-gray-700 font-medium mb-2">Biografía</label>
+                                                <textarea 
+                                                    v-model="profileForm.bio"
+                                                    rows="4"
+                                                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#AB0A3D] focus:border-transparent transition-all duration-300"
+                                                    placeholder="Cuéntanos algo sobre ti..."
+                                                ></textarea>
+                                            </div>
+                                            
+                                            <div class="flex justify-end space-x-4 pt-4">
+                                                <button type="button" @click="resetForm" class="px-6 py-3 border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-all duration-300 font-medium">
+                                                    Restablecer
+                                                </button>
+                                                <button type="submit" class="px-6 py-3 gradient-bg text-white rounded-xl hover:shadow-lg transition-all duration-300 font-medium flex items-center">
+                                                    <i class="fas fa-save mr-2"></i>
+                                                    Guardar Cambios
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Configuración de Notificaciones -->
+                    <div v-if="activeTab === 'notifications'" class="fade-in">
+                        <div class="content-card shadow-lg overflow-hidden">
+                            <div class="gradient-bg px-6 py-4">
+                                <h2 class="text-2xl font-bold text-white flex items-center">
+                                    <i class="fas fa-bell mr-3"></i>
+                                    Configuración de Notificaciones
+                                </h2>
+                            </div>
+                            
+                            <div class="p-6">
+                                <div class="space-y-6">
+                                    <!-- Notificaciones por Email -->
+                                    <div class="border-b border-gray-200 pb-6">
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                            <i class="fas fa-envelope mr-2 text-[#AB0A3D]"></i>
+                                            Notificaciones por Email
+                                        </h3>
+                                        <div class="space-y-4">
+                                            <div v-for="setting in emailSettings" :key="setting.id" 
+                                                 class="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-[#AB0A3D] transition-all duration-300">
+                                                <div>
+                                                    <p class="font-medium text-gray-900">{{ setting.name }}</p>
+                                                    <p class="text-sm text-gray-500">{{ setting.description }}</p>
+                                                </div>
+                                                <label class="switch">
+                                                    <input type="checkbox" v-model="setting.enabled" @change="saveNotificationSettings">
+                                                    <span class="slider"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Notificaciones Push -->
+                                    <div class="border-b border-gray-200 pb-6">
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                            <i class="fas fa-mobile-alt mr-2 text-[#B68400]"></i>
+                                            Notificaciones Push
+                                        </h3>
+                                        <div class="space-y-4">
+                                            <div v-for="setting in pushSettings" :key="setting.id" 
+                                                 class="flex items-center justify-between p-4 border border-gray-200 rounded-xl hover:border-[#B68400] transition-all duration-300">
+                                                <div>
+                                                    <p class="font-medium text-gray-900">{{ setting.name }}</p>
+                                                    <p class="text-sm text-gray-500">{{ setting.description }}</p>
+                                                </div>
+                                                <label class="switch">
+                                                    <input type="checkbox" v-model="setting.enabled" @change="saveNotificationSettings">
+                                                    <span class="slider"></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Frecuencia de Notificaciones -->
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                                            <i class="fas fa-clock mr-2 text-[#440412]"></i>
+                                            Frecuencia de Notificaciones
+                                        </h3>
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <button 
+                                                v-for="freq in frequencyOptions" 
+                                                :key="freq.value"
+                                                @click="selectFrequency(freq.value)"
+                                                class="p-4 border-2 rounded-xl text-center transition-all duration-300 hover-lift"
+                                                :class="selectedFrequency === freq.value ? 
+                                                    'border-[#AB0A3D] bg-[#AB0A3D] text-white' : 
+                                                    'border-gray-200 text-gray-700 hover:border-[#AB0A3D]'"
+                                            >
+                                                <i :class="freq.icon" class="text-xl mb-2"></i>
+                                                <p class="font-medium">{{ freq.label }}</p>
+                                                <p class="text-sm opacity-75">{{ freq.description }}</p>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seguridad -->
+                    <div v-if="activeTab === 'security'" class="fade-in">
+                        <div class="content-card shadow-lg overflow-hidden">
+                            <div class="gradient-bg px-6 py-4">
+                                <h2 class="text-2xl font-bold text-white flex items-center">
+                                    <i class="fas fa-shield-alt mr-3"></i>
+                                    Seguridad y Privacidad
+                                </h2>
+                            </div>
+                            
+                            <div class="p-6">
+                                <div class="space-y-6">
+                                    <!-- Sesiones Activas -->
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Sesiones Activas</h3>
+                                        <div class="space-y-3">
+                                            <div v-for="session in activeSessions" :key="session.id" 
+                                                 class="flex items-center justify-between p-4 border border-gray-200 rounded-xl">
+                                                <div class="flex items-center space-x-4">
+                                                    <div class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center">
+                                                        <i :class="session.deviceIcon" class="text-gray-600"></i>
+                                                    </div>
+                                                    <div>
+                                                        <p class="font-medium text-gray-900">{{ session.device }}</p>
+                                                        <p class="text-sm text-gray-500">{{ session.location }} • {{ session.lastActive }}</p>
+                                                        <p class="text-xs text-gray-400">IP: {{ session.ip }}</p>
+                                                    </div>
+                                                </div>
+                                                <button 
+                                                    @click="logoutSession(session.id)"
+                                                    class="px-4 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-all duration-300"
+                                                    :class="{'opacity-50 cursor-not-allowed': session.current}"
+                                                >
+                                                    <i class="fas fa-sign-out-alt"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preferencias -->
+                    <div v-if="activeTab === 'preferences'" class="fade-in">
+                        <div class="content-card shadow-lg overflow-hidden">
+                            <div class="gradient-bg px-6 py-4">
+                                <h2 class="text-2xl font-bold text-white flex items-center">
+                                    <i class="fas fa-palette mr-3"></i>
+                                    Preferencias de la Aplicación
+                                </h2>
+                            </div>
+                            
+                            <div class="p-6">
+                                <div class="space-y-6">
+                                    <!-- Tema -->
+                                    <div class="border-b border-gray-200 pb-6">
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Tema de la Aplicación</h3>
+                                        <p class="text-gray-600 mb-4">El tema seleccionado se aplicará a todas las áreas del dashboard: Inicio, Agenda, Eventos y Documentos.</p>
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <button 
+                                                v-for="theme in themeOptions" 
+                                                :key="theme.value"
+                                                @click="selectTheme(theme.value)"
+                                                class="p-4 border-2 rounded-xl text-center transition-all duration-300 hover-lift"
+                                                :class="selectedTheme === theme.value ? 
+                                                    'border-[#AB0A3D] bg-[#AB0A3D] text-white' : 
+                                                    'border-gray-200 text-gray-700 hover:border-[#AB0A3D]'"
+                                            >
+                                                <i :class="theme.icon" class="text-2xl mb-2"></i>
+                                                <p class="font-medium">{{ theme.label }}</p>
+                                                <p class="text-sm opacity-75">{{ theme.description }}</p>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Idioma -->
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Idioma</h3>
+                                        <select 
+                                            v-model="selectedLanguage"
+                                            @change="savePreferences"
+                                            class="w-full max-w-xs px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#AB0A3D] focus:border-transparent transition-all duration-300"
+                                        >
+                                            <option v-for="lang in languageOptions" :key="lang.value" :value="lang.value">
+                                                {{ lang.label }}
+                                            </option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función global para aplicar el tema en todas las páginas
+        function applyTheme(theme) {
+            document.body.className = 'min-h-screen ' + theme + '-theme';
+            localStorage.setItem('dashboardTheme', theme);
+            
+            // También actualizar en el dashboard principal si está abierto
+            if (window.parent && window.parent.applyTheme) {
+                window.parent.applyTheme(theme);
+            }
+            
+            // Disparar evento personalizado para que otras páginas puedan escuchar
+            window.dispatchEvent(new CustomEvent('themeChanged', { detail: theme }));
+        }
+
+        // Función para cargar el tema guardado
+        function loadSavedTheme() {
+            const savedTheme = localStorage.getItem('dashboardTheme') || 'light';
+            applyTheme(savedTheme);
+            return savedTheme;
+        }
+
+        const { createApp, ref, onMounted } = Vue;
+        
+        createApp({
+            setup() {
+                const API_BASE_URL = 'http://localhost:5000/api';
+                
+                const activeTab = ref('profile');
+                const loadingProfile = ref(true);
+                const currentUser = ref({
+                    name: '',
+                    email: '',
+                    role: '',
+                    profileImage: null,
+                    createdAt: '',
+                    lastUpdate: ''
+                });
+
+                const profileForm = ref({
+                    name: '',
+                    email: '',
+                    phone: '',
+                    location: '',
+                    bio: ''
+                });
+
+                const originalProfileData = ref(null);
+
+                const tabs = ref([
+                    { id: 'profile', name: 'Perfil', icon: 'fas fa-user-circle', badge: null },
+                    { id: 'notifications', name: 'Notificaciones', icon: 'fas fa-bell', badge: null },
+                    { id: 'security', name: 'Seguridad', icon: 'fas fa-shield-alt', badge: null },
+                    { id: 'preferences', name: 'Preferencias', icon: 'fas fa-palette', badge: null }
+                ]);
+
+                const emailSettings = ref([
+                    { id: 1, name: 'Notificaciones de eventos', description: 'Recibe notificaciones sobre nuevos eventos', enabled: true },
+                    { id: 2, name: 'Recordatorios', description: 'Recordatorios de eventos próximos', enabled: true },
+                    { id: 3, name: 'Boletín informativo', description: 'Noticias y actualizaciones de la plataforma', enabled: false },
+                    { id: 4, name: 'Promociones especiales', description: 'Ofertas y descuentos exclusivos', enabled: true }
+                ]);
+
+                const pushSettings = ref([
+                    { id: 1, name: 'Notificaciones push', description: 'Recibe notificaciones en tu dispositivo', enabled: true },
+                    { id: 2, name: 'Sonidos de notificación', description: 'Reproducir sonidos al recibir notificaciones', enabled: false },
+                    { id: 3, name: 'Vibración', description: 'Vibrar al recibir notificaciones importantes', enabled: true }
+                ]);
+
+                const frequencyOptions = ref([
+                    { value: 'instant', label: 'Instantáneo', description: 'Recibir inmediatamente', icon: 'fas fa-bolt' },
+                    { value: 'hourly', label: 'Cada hora', description: 'Resumen cada hora', icon: 'fas fa-clock' },
+                    { value: 'daily', label: 'Diario', description: 'Resumen diario', icon: 'fas fa-calendar-day' }
+                ]);
+
+                const selectedFrequency = ref('instant');
+
+                const activeSessions = ref([
+                    { 
+                        id: 1, 
+                        device: 'Chrome en Windows', 
+                        deviceIcon: 'fas fa-desktop', 
+                        location: 'Ciudad de México, MX', 
+                        lastActive: 'Ahora mismo', 
+                        ip: '192.168.1.100',
+                        current: true 
+                    },
+                    { 
+                        id: 2, 
+                        device: 'Safari en iPhone', 
+                        deviceIcon: 'fas fa-mobile-alt', 
+                        location: 'Quintana Roo, MX', 
+                        lastActive: 'Hace 2 horas', 
+                        ip: '192.168.1.101',
+                        current: false 
+                    },
+                    { 
+                        id: 3, 
+                        device: 'Firefox en Mac', 
+                        deviceIcon: 'fas fa-laptop', 
+                        location: 'Monterrey, MX', 
+                        lastActive: 'Ayer', 
+                        ip: '192.168.1.102',
+                        current: false 
+                    }
+                ]);
+
+                const themeOptions = ref([
+                    { value: 'light', label: 'Claro', description: 'Tema claro predeterminado', icon: 'fas fa-sun' },
+                    { value: 'dark', label: 'Oscuro', description: 'Tema oscuro', icon: 'fas fa-moon' },
+                    { value: 'auto', label: 'Automático', description: 'Según tu sistema', icon: 'fas fa-adjust' }
+                ]);
+
+                const selectedTheme = ref('light');
+
+                const languageOptions = ref([
+                    { value: 'es', label: 'Español' },
+                    { value: 'en', label: 'English' },
+                    { value: 'fr', label: 'Français' },
+                    { value: 'de', label: 'Deutsch' }
+                ]);
+
+                const selectedLanguage = ref('es');
+
+                // Verificar autenticación
+                const checkAuthentication = async () => {
+                    const token = localStorage.getItem('authToken');
+                    if (!token) {
+                        window.location.href = '../components/Login.html';
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/auth/verify`, {
+                            method: 'GET',
+                            headers: {
+                                'Authorization': `Bearer ${token}`
+                            }
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Token inválido');
+                        }
+
+                        const data = await response.json();
+                        currentUser.value = data.user;
+                        
+                    } catch (error) {
+                        console.error('Error verificando autenticación:', error);
+                        logout();
+                    }
+                };
+
+                // Cargar datos del usuario
+                const loadUserData = async () => {
+                    try {
+                        const token = localStorage.getItem('authToken');
+                        const response = await fetch(`${API_BASE_URL}/auth/profile`, {
+                            method: 'GET',
+                            headers: {
+                                'Authorization': `Bearer ${token}`
+                            }
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            currentUser.value = data.user;
+                            
+                            // Actualizar el formulario con los datos del usuario
+                            profileForm.value = {
+                                name: data.user.name || '',
+                                email: data.user.email || '',
+                                phone: data.user.phone || '',
+                                location: data.user.location || '',
+                                bio: data.user.bio || ''
+                            };
+                            
+                            // Guardar copia de los datos originales para poder resetear
+                            originalProfileData.value = JSON.parse(JSON.stringify(profileForm.value));
+                        }
+                    } catch (error) {
+                        console.error('Error cargando datos del usuario:', error);
+                    } finally {
+                        loadingProfile.value = false;
+                    }
+                };
+
+                // Cerrar sesión
+                const logout = () => {
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('user');
+                    localStorage.removeItem('rememberMe');
+                    window.location.href = '../components/Login.html';
+                };
+
+                // Actualizar foto de perfil
+                const updateProfileImage = async () => {
+                    const input = document.createElement('input');
+                    input.type = 'file';
+                    input.accept = 'image/*';
+                    
+                    input.onchange = async (e) => {
+                        const file = e.target.files[0];
+                        if (!file) return;
+
+                        // Validar tamaño del archivo (máx 5MB)
+                        if (file.size > 5 * 1024 * 1024) {
+                            showNotification('La imagen debe ser menor a 5MB', 'error');
+                            return;
+                        }
+
+                        const formData = new FormData();
+                        formData.append('profileImage', file);
+
+                        try {
+                            const token = localStorage.getItem('authToken');
+                            const response = await fetch(`${API_BASE_URL}/users/profile/image`, {
+                                method: 'PUT',
+                                headers: {
+                                    'Authorization': `Bearer ${token}`
+                                },
+                                body: formData
+                            });
+
+                            if (response.ok) {
+                                const data = await response.json();
+                                currentUser.value.profileImage = data.profileImage;
+                                showNotification('Foto de perfil actualizada exitosamente');
+                            } else {
+                                throw new Error('Error al actualizar la foto');
+                            }
+                        } catch (error) {
+                            console.error('Error actualizando foto:', error);
+                            showNotification('Error al actualizar la foto de perfil', 'error');
+                        }
+                    };
+
+                    input.click();
+                };
+
+                const saveProfile = async () => {
+                    loadingProfile.value = true;
+                    
+                    try {
+                        const token = localStorage.getItem('authToken');
+                        const response = await fetch(`${API_BASE_URL}/users/profile`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(profileForm.value)
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            currentUser.value = { ...currentUser.value, ...data.user };
+                            currentUser.value.lastUpdate = 'Hace unos momentos';
+                            
+                            // Actualizar los datos originales
+                            originalProfileData.value = JSON.parse(JSON.stringify(profileForm.value));
+                            
+                            showNotification('Perfil actualizado exitosamente');
+                        } else {
+                            throw new Error('Error al actualizar el perfil');
+                        }
+                    } catch (error) {
+                        console.error('Error actualizando perfil:', error);
+                        showNotification('Error al actualizar el perfil', 'error');
+                    } finally {
+                        loadingProfile.value = false;
+                    }
+                };
+
+                const resetForm = () => {
+                    if (originalProfileData.value) {
+                        profileForm.value = JSON.parse(JSON.stringify(originalProfileData.value));
+                        showNotification('Formulario restablecido');
+                    }
+                };
+
+                const saveNotificationSettings = () => {
+                    const settings = {
+                        email: emailSettings.value,
+                        push: pushSettings.value,
+                        frequency: selectedFrequency.value
+                    };
+                    localStorage.setItem('notificationSettings', JSON.stringify(settings));
+                    showNotification('Configuración de notificaciones guardada');
+                };
+
+                const selectFrequency = (frequency) => {
+                    selectedFrequency.value = frequency;
+                    saveNotificationSettings();
+                };
+
+                const logoutSession = (sessionId) => {
+                    const session = activeSessions.value.find(s => s.id === sessionId);
+                    if (session && !session.current) {
+                        activeSessions.value = activeSessions.value.filter(s => s.id !== sessionId);
+                        showNotification('Sesión cerrada exitosamente');
+                    } else if (session.current) {
+                        showNotification('No puedes cerrar tu sesión actual desde aquí', 'error');
+                    }
+                };
+
+                const selectTheme = (theme) => {
+                    selectedTheme.value = theme;
+                    applyTheme(theme);
+                    savePreferences();
+                };
+
+                const savePreferences = () => {
+                    const preferences = {
+                        theme: selectedTheme.value,
+                        language: selectedLanguage.value
+                    };
+                    localStorage.setItem('userPreferences', JSON.stringify(preferences));
+                    showNotification('Preferencias guardadas');
+                };
+
+                const showNotification = (message, type = 'success') => {
+                    const notification = document.createElement('div');
+                    const bgColor = type === 'success' ? 'bg-green-500' : 
+                                   type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+                    
+                    notification.className = `fixed top-4 right-4 p-4 rounded-xl text-white font-medium z-50 fade-in ${bgColor}`;
+                    notification.textContent = message;
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 3000);
+                };
+
+                const formatDate = (dateString) => {
+                    if (!dateString) return 'Fecha no disponible';
+                    const date = new Date(dateString);
+                    return date.toLocaleDateString('es-ES', {
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                    });
+                };
+
+                const loadSavedSettings = () => {
+                    const notificationSettings = localStorage.getItem('notificationSettings');
+                    if (notificationSettings) {
+                        const settings = JSON.parse(notificationSettings);
+                        emailSettings.value = settings.email || emailSettings.value;
+                        pushSettings.value = settings.push || pushSettings.value;
+                        selectedFrequency.value = settings.frequency || selectedFrequency.value;
+                    }
+                    
+                    const preferences = localStorage.getItem('userPreferences');
+                    if (preferences) {
+                        const prefs = JSON.parse(preferences);
+                        selectedTheme.value = prefs.theme || selectedTheme.value;
+                        selectedLanguage.value = prefs.language || selectedLanguage.value;
+                    }
+                };
+
+                // Inicializar
+                onMounted(() => {
+                    checkAuthentication();
+                    loadUserData();
+                    selectedTheme.value = loadSavedTheme();
+                    loadSavedSettings();
+                    
+                    // Escuchar cambios de tema desde otras páginas
+                    window.addEventListener('themeChanged', (event) => {
+                        selectedTheme.value = event.detail;
+                    });
+                });
+
+                return {
+                    activeTab,
+                    loadingProfile,
+                    currentUser,
+                    profileForm,
+                    tabs,
+                    emailSettings,
+                    pushSettings,
+                    frequencyOptions,
+                    selectedFrequency,
+                    activeSessions,
+                    themeOptions,
+                    selectedTheme,
+                    languageOptions,
+                    selectedLanguage,
+                    updateProfileImage,
+                    saveProfile,
+                    resetForm,
+                    saveNotificationSettings,
+                    selectFrequency,
+                    logoutSession,
+                    selectTheme,
+                    savePreferences,
+                    formatDate
+                };
+            }
+        }).mount('#configApp');
+    </script>
+</body>
+</html>

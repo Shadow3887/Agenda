@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="../assets/img/logo.ico" type="image/x-icon">
+    <title>Crear Cuenta</title>
+    <!-- Fuente Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Vue.js -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            transition: width 0.3s ease;
+            background: #10b981;
+        }
+        
+        .password-strength-weak { background: #ef4444; }
+        .password-strength-medium { background: #f59e0b; }
+        .password-strength-strong { background: #10b981; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center py-8">
+    <div id="app" class="w-full max-w-md">
+        <div class="bg-white rounded-2xl shadow-lg p-8 fade-in">
+            <!-- Logo -->
+            <div class="flex justify-center mb-8">
+                <img src="../assets/img/logo.jpeg" alt="Logo" class="h-16">
+            </div>
+            
+            <!-- Título -->
+            <h1 class="text-2xl font-bold text-center mb-8" style="color: #AB0A3D;">Crear Cuenta</h1>
+            
+            <!-- Mensajes de alerta -->
+            <div v-if="errorMessage" class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm fade-in">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span>{{ errorMessage }}</span>
+                </div>
+            </div>
+            
+            <div v-if="successMessage" class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm fade-in">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span>{{ successMessage }}</span>
+                </div>
+            </div>
+            
+            <!-- Formulario -->
+            <form @submit.prevent="register" class="space-y-6">
+                <!-- Nombre Completo -->
+                <div>
+                    <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Nombre Completo</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-user text-gray-400"></i>
+                        </div>
+                        <input 
+                            type="text" 
+                            id="fullName" 
+                            v-model="fullName"
+                            :class="{'border-red-500 shake': fullNameError}"
+                            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" 
+                            placeholder="Tu nombre completo"
+                            required
+                            @input="clearErrors"
+                        >
+                    </div>
+                    <p v-if="fullNameError" class="mt-1 text-sm text-red-600">{{ fullNameError }}</p>
+                </div>
+
+                <!-- Campo Email -->
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Correo Electrónico</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-envelope text-gray-400"></i>
+                        </div>
+                        <input 
+                            type="email" 
+                            id="email" 
+                            v-model="email"
+                            :class="{'border-red-500 shake': emailError}"
+                            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" 
+                            placeholder="usuario@ejemplo.com"
+                            required
+                            @input="clearErrors"
+                        >
+                    </div>
+                    <p v-if="emailError" class="mt-1 text-sm text-red-600">{{ emailError }}</p>
+                </div>
+                
+                <!-- Campo Contraseña -->
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Contraseña</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input 
+                            :type="showPassword ? 'text' : 'password'" 
+                            id="password" 
+                            v-model="password"
+                            :class="{'border-red-500 shake': passwordError}"
+                            class="block w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" 
+                            placeholder="••••••••"
+                            required
+                            @input="checkPasswordStrength; clearErrors();"
+                        >
+                        <button 
+                            type="button" 
+                            @click="showPassword = !showPassword"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                        >
+                            <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" class="text-gray-400 hover:text-gray-600 transition-colors"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Indicador de fortaleza de contraseña -->
+                    <div v-if="password" class="mt-2">
+                        <div class="flex justify-between text-xs text-gray-500 mb-1">
+                            <span>Fortaleza de la contraseña:</span>
+                            <span class="font-medium" :class="{
+                                'text-red-500': passwordStrength === 'weak',
+                                'text-yellow-500': passwordStrength === 'medium',
+                                'text-green-500': passwordStrength === 'strong'
+                            }">
+                                {{ passwordStrengthText }}
+                            </span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" :class="'password-strength-' + passwordStrength" 
+                                 :style="{ width: passwordStrengthPercentage + '%' }"></div>
+                        </div>
+                    </div>
+                    
+                    <p v-if="passwordError" class="mt-1 text-sm text-red-600">{{ passwordError }}</p>
+                    <p class="mt-1 text-xs text-gray-500" :class="{'text-green-500': password.length >= 8}">
+                        <i class="fas fa-check" :class="{'invisible': password.length < 8}"></i>
+                        La contraseña debe tener al menos 8 caracteres
+                    </p>
+                </div>
+
+                <!-- Confirmar Contraseña -->
+                <div>
+                    <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirmar Contraseña</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <i class="fas fa-lock text-gray-400"></i>
+                        </div>
+                        <input 
+                            :type="showConfirmPassword ? 'text' : 'password'" 
+                            id="confirmPassword" 
+                            v-model="confirmPassword"
+                            :class="{'border-red-500 shake': confirmPasswordError}"
+                            class="block w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors" 
+                            placeholder="••••••••"
+                            required
+                            @input="clearErrors"
+                        >
+                        <button 
+                            type="button" 
+                            @click="showConfirmPassword = !showConfirmPassword"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center"
+                        >
+                            <i :class="showConfirmPassword ? 'fas fa-eye-slash' : 'fas fa-eye'" class="text-gray-400 hover:text-gray-600 transition-colors"></i>
+                        </button>
+                    </div>
+                    <p v-if="confirmPasswordError" class="mt-1 text-sm text-red-600">{{ confirmPasswordError }}</p>
+                    <p v-if="password && confirmPassword" class="mt-1 text-xs" :class="password === confirmPassword ? 'text-green-500' : 'text-red-500'">
+                        <i class="fas fa-check" :class="{'invisible': password !== confirmPassword}"></i>
+                        Las contraseñas {{ password === confirmPassword ? 'coinciden' : 'no coinciden' }}
+                    </p>
+                </div>
+                
+                <!-- Términos y Condiciones -->
+                <div class="flex items-start">
+                    <input 
+                        type="checkbox" 
+                        id="terms" 
+                        v-model="acceptTerms"
+                        class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded mt-1 transition-colors"
+                        required
+                    >
+                    <label for="terms" class="ml-2 block text-sm text-gray-700">
+                        Acepto los 
+                        <a href="#" class="font-medium hover:underline transition-colors" style="color: #AB0A3D;">términos y condiciones</a>
+                         y la 
+                        <a href="#" class="font-medium hover:underline transition-colors" style="color: #AB0A3D;">política de privacidad</a>
+                    </label>
+                </div>
+                <p v-if="termsError" class="text-sm text-red-600">{{ termsError }}</p>
+                
+                <!-- Botón de Registro -->
+                <button 
+                    type="submit" 
+                    class="w-full flex justify-center py-2 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 transition-all duration-300 hover:scale-105"
+                    style="background-color: #AB0A3D;"
+                    :class="{
+                        'opacity-50 cursor-not-allowed': !isFormValid || loading,
+                        'hover:opacity-90': isFormValid && !loading
+                    }"
+                    :disabled="!isFormValid || loading"
+                >
+                    <span v-if="loading">
+                        <i class="fas fa-spinner fa-spin mr-2"></i> Creando cuenta...
+                    </span>
+                    <span v-else>
+                        Crear Cuenta
+                    </span>
+                </button>
+            </form>
+            
+            <!-- Enlace de login -->
+            <div class="mt-6 text-center">
+                <p class="text-sm text-gray-600">
+                    ¿Ya tienes una cuenta? 
+                    <a href="../components/Login.html" class="font-medium hover:underline transition-colors" style="color: #AB0A3D;">Inicia Sesión</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+        
+        createApp({
+            setup() {
+                // Configuración de la API
+                const API_BASE_URL = 'http://localhost:5000/api';
+                
+                // Estados reactivos
+                const fullName = ref('');
+                const email = ref('');
+                const password = ref('');
+                const confirmPassword = ref('');
+                const acceptTerms = ref(false);
+                const showPassword = ref(false);
+                const showConfirmPassword = ref(false);
+                const loading = ref(false);
+                const errorMessage = ref('');
+                const successMessage = ref('');
+                const fullNameError = ref('');
+                const emailError = ref('');
+                const passwordError = ref('');
+                const confirmPasswordError = ref('');
+                const termsError = ref('');
+                const passwordStrength = ref('weak');
+                const passwordStrengthPercentage = ref(0);
+                const passwordStrengthText = ref('Débil');
+                
+                // Computed para validación del formulario
+                const isFormValid = computed(() => {
+                    return fullName.value && 
+                           email.value && 
+                           password.value && 
+                           confirmPassword.value && 
+                           password.value === confirmPassword.value && 
+                           password.value.length >= 8 &&
+                           acceptTerms.value;
+                });
+                
+                // Limpiar errores
+                const clearErrors = () => {
+                    errorMessage.value = '';
+                    fullNameError.value = '';
+                    emailError.value = '';
+                    passwordError.value = '';
+                    confirmPasswordError.value = '';
+                    termsError.value = '';
+                };
+                
+                // Verificar fortaleza de la contraseña
+                const checkPasswordStrength = () => {
+                    if (!password.value) {
+                        passwordStrength.value = 'weak';
+                        passwordStrengthPercentage.value = 0;
+                        passwordStrengthText.value = 'Débil';
+                        return;
+                    }
+                    
+                    let strength = 0;
+                    
+                    // Longitud
+                    if (password.value.length >= 8) strength += 25;
+                    if (password.value.length >= 12) strength += 10;
+                    
+                    // Caracteres variados
+                    if (/[a-z]/.test(password.value)) strength += 10;
+                    if (/[A-Z]/.test(password.value)) strength += 15;
+                    if (/[0-9]/.test(password.value)) strength += 15;
+                    if (/[^a-zA-Z0-9]/.test(password.value)) strength += 25;
+                    
+                    // Determinar nivel de fortaleza
+                    passwordStrengthPercentage.value = Math.min(strength, 100);
+                    
+                    if (strength < 40) {
+                        passwordStrength.value = 'weak';
+                        passwordStrengthText.value = 'Débil';
+                    } else if (strength < 70) {
+                        passwordStrength.value = 'medium';
+                        passwordStrengthText.value = 'Media';
+                    } else {
+                        passwordStrength.value = 'strong';
+                        passwordStrengthText.value = 'Fuerte';
+                    }
+                };
+                
+                // Validar formulario
+                const validateForm = () => {
+                    let isValid = true;
+                    
+                    // Validar nombre
+                    if (!fullName.value.trim()) {
+                        fullNameError.value = 'El nombre completo es requerido';
+                        isValid = false;
+                    } else if (fullName.value.trim().length < 2) {
+                        fullNameError.value = 'El nombre debe tener al menos 2 caracteres';
+                        isValid = false;
+                    }
+                    
+                    // Validar email
+                    if (!email.value) {
+                        emailError.value = 'El email es requerido';
+                        isValid = false;
+                    } else if (!/\S+@\S+\.\S+/.test(email.value)) {
+                        emailError.value = 'El formato del email es inválido';
+                        isValid = false;
+                    }
+                    
+                    // Validar contraseña
+                    if (!password.value) {
+                        passwordError.value = 'La contraseña es requerida';
+                        isValid = false;
+                    } else if (password.value.length < 8) {
+                        passwordError.value = 'La contraseña debe tener al menos 8 caracteres';
+                        isValid = false;
+                    }
+                    
+                    // Validar confirmación de contraseña
+                    if (!confirmPassword.value) {
+                        confirmPasswordError.value = 'Confirma tu contraseña';
+                        isValid = false;
+                    } else if (password.value !== confirmPassword.value) {
+                        confirmPasswordError.value = 'Las contraseñas no coinciden';
+                        isValid = false;
+                    }
+                    
+                    // Validar términos
+                    if (!acceptTerms.value) {
+                        termsError.value = 'Debes aceptar los términos y condiciones';
+                        isValid = false;
+                    }
+                    
+                    return isValid;
+                };
+                
+                // Función para guardar en localStorage
+                const saveToLocalStorage = (key, data) => {
+                    try {
+                        localStorage.setItem(key, JSON.stringify(data));
+                    } catch (error) {
+                        console.error('Error guardando en localStorage:', error);
+                    }
+                };
+                
+                // Función para redirigir según el rol
+                const redirectByRole = (role) => {
+                    setTimeout(() => {
+                        if (role === 'admin') {
+                            window.location.href = 'admin-dashboard.html';
+                        } else {
+                            window.location.href = 'user-dashboard.html';
+                        }
+                    }, 2000);
+                };
+                
+                // Función principal de registro
+                const register = async () => {
+                    // Limpiar mensajes anteriores
+                    clearErrors();
+                    
+                    // Validar formulario
+                    if (!validateForm()) {
+                        return;
+                    }
+                    
+                    loading.value = true;
+                    
+                    try {
+                        const response = await fetch(`${API_BASE_URL}/auth/register`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                name: fullName.value.trim(),
+                                email: email.value,
+                                password: password.value
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (!response.ok) {
+                            throw new Error(data.message || 'Error en el servidor durante el registro');
+                        }
+                        
+                        // Registro exitoso
+                        successMessage.value = data.message || '✅ Cuenta creada exitosamente';
+                        
+                        // Guardar token y datos del usuario
+                        if (data.token) {
+                            localStorage.setItem('authToken', data.token);
+                            saveToLocalStorage('user', data.user);
+                        }
+                        
+                        // Redirigir después de mostrar mensaje de éxito
+                        if (data.user && data.user.role) {
+                            redirectByRole(data.user.role);
+                        } else {
+                            redirectByRole('user');
+                        }
+                        
+                    } catch (error) {
+                        console.error('Error en registro:', error);
+                        
+                        // Manejar errores específicos
+                        if (error.message.includes('ya existe')) {
+                            emailError.value = 'Este email ya está registrado';
+                        } else {
+                            errorMessage.value = error.message || '❌ Error al crear la cuenta. Intenta nuevamente.';
+                        }
+                    } finally {
+                        loading.value = false;
+                    }
+                };
+                
+                // Verificar si ya está autenticado
+                const checkAuthentication = () => {
+                    const token = localStorage.getItem('authToken');
+                    if (token) {
+                        // Ya está autenticado, redirigir al dashboard
+                        window.location.href = 'user-dashboard.html';
+                    }
+                };
+                
+                // Inicializar
+                checkAuthentication();
+                
+                return {
+                    fullName,
+                    email,
+                    password,
+                    confirmPassword,
+                    acceptTerms,
+                    showPassword,
+                    showConfirmPassword,
+                    loading,
+                    errorMessage,
+                    successMessage,
+                    fullNameError,
+                    emailError,
+                    passwordError,
+                    confirmPasswordError,
+                    termsError,
+                    passwordStrength,
+                    passwordStrengthPercentage,
+                    passwordStrengthText,
+                    isFormValid,
+                    register,
+                    clearErrors,
+                    checkPasswordStrength
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
